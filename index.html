@@ -1,0 +1,3466 @@
+<!DOCTYPE html>
+<html lang="fr"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Comptes publics français au Maroc — application autonome</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --fond: #f3f4f6;
+      --panneau: #ffffff;
+      --texte: #1f2937;
+      --texte-discret: #4b5563;
+      --bordure: #d1d5db;
+      --orange: #c2410c;
+      --orange-fonce: #9a3412;
+      --bleu: #1d4ed8;
+      --danger: #b91c1c;
+      --succes: #166534;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--fond); color: var(--texte); font-family: Arial, Helvetica, sans-serif; line-height: 1.5; }
+    button, input, select { font: inherit; }
+    button, .bouton { min-height: 44px; border: 1px solid var(--bordure); border-radius: 0.45rem; padding: 0.65rem 0.9rem; background: #ffffff; color: var(--texte); cursor: pointer; font-weight: 600; }
+    button:hover { border-color: #6b7280; background: #f9fafb; }
+    button.primaire { background: var(--orange); border-color: var(--orange); color: #ffffff; }
+    button.primaire:hover { background: var(--orange-fonce); }
+    button.danger { color: var(--danger); border-color: #fca5a5; }
+    button.actif, button[aria-pressed="true"] { background: #1f2937; border-color: #1f2937; color: #ffffff; }
+    button:disabled { cursor: not-allowed; opacity: 0.55; }
+    a { color: #1d4ed8; text-underline-offset: 0.15em; }
+    a:hover { color: #1e3a8a; }
+    :focus-visible { outline: 3px solid var(--bleu); outline-offset: 3px; }
+    input, select { width: 100%; min-height: 44px; border: 1px solid #9ca3af; border-radius: 0.4rem; padding: 0.6rem 0.7rem; background: #ffffff; color: var(--texte); }
+    input[type="checkbox"] { width: 1.25rem; min-height: 1.25rem; height: 1.25rem; }
+    input[aria-invalid="true"] { border: 2px solid var(--danger); }
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { margin-bottom: 0.6rem; font-size: clamp(1.55rem, 4vw, 2.1rem); line-height: 1.2; }
+    h2 { margin-bottom: 0.75rem; font-size: 1.15rem; line-height: 1.3; }
+    h3 { font-size: 1rem; }
+    .lien-evitement { position: absolute; left: 1rem; top: -5rem; z-index: 10; padding: 0.7rem; background: #ffffff; }
+    .lien-evitement:focus { top: 1rem; }
+    .conteneur { width: min(1280px, 100%); margin: 0 auto; padding: 1.5rem; }
+    .entete { border-bottom: 4px solid #f97316; padding-bottom: 1rem; margin-bottom: 1rem; }
+    .entete p { max-width: 1000px; margin-bottom: 0.5rem; }
+    .badge { display: inline-block; border-radius: 999px; padding: 0.25rem 0.65rem; background: #dcfce7; color: #14532d; font-size: 0.85rem; font-weight: 700; }
+    .discret { color: var(--texte-discret); font-size: 0.9rem; }
+    .petit { font-size: 0.82rem; }
+    .panneau { margin-bottom: 1rem; border: 1px solid #e5e7eb; border-radius: 0.65rem; padding: 1rem; background: var(--panneau); box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
+    .avertissement { border: 1px solid #f59e0b; background: #fffbeb; color: #78350f; }
+    .avertissement p:last-child { margin-bottom: 0; }
+    .grille-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .grille-cartes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+    .grille-graphiques { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .carte { margin: 0; border: 1px solid #e5e7eb; border-radius: 0.65rem; padding: 1rem; background: #ffffff; box-shadow: 0 1px 3px rgb(0 0 0 / 8%); }
+    .carte .etiquette { display: block; color: var(--texte-discret); font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .carte .valeur { display: block; margin: 0.35rem 0; color: #111827; font-size: clamp(1.55rem, 4vw, 2rem); font-weight: 700; overflow-wrap: anywhere; }
+    .carte .valeur.texte { font-size: 1.1rem; }
+    .etiquettes { display: flex; flex-wrap: wrap; gap: 0.4rem; padding: 0; list-style: none; }
+    .etiquettes li { border-radius: 0.35rem; padding: 0.3rem 0.55rem; background: #eff6ff; color: #1e3a8a; font-size: 0.85rem; }
+    .filtres { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr); gap: 0.8rem; align-items: end; }
+    .filtres label, .champ label, .champ-fichier label { display: block; margin-bottom: 0.3rem; font-weight: 700; }
+    fieldset { min-width: 0; margin: 1rem 0 0; border: 0; padding: 0; }
+    legend { margin-bottom: 0.45rem; font-weight: 700; }
+    .filtres-operateurs { display: flex; flex-wrap: wrap; gap: 0.45rem; }
+    .filtres-operateurs button { min-height: 40px; border-radius: 999px; padding: 0.45rem 0.75rem; font-size: 0.86rem; }
+    .case { display: inline-flex; align-items: center; gap: 0.55rem; margin-top: 0.9rem; font-weight: 600; }
+    .actions { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; margin-top: 1rem; }
+    .message { min-height: 1.5rem; margin: 0.7rem 0 0; font-weight: 600; }
+    .message.succes, .succes { color: var(--succes); }
+    .message.erreur, .erreur { color: var(--danger); }
+    .sauvegarde { min-height: 1.4rem; margin: 0.5rem 0 0; color: var(--texte-discret); font-size: 0.85rem; }
+    .grille-formulaire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.85rem 1rem; }
+    .champ { min-width: 0; }
+    .champ.large { grid-column: 1 / -1; }
+    .champ input { margin: 0; }
+    .erreur-champ { min-height: 1.2rem; margin: 0.25rem 0 0; color: var(--danger); font-size: 0.82rem; }
+    .obligatoire { color: var(--danger); }
+    .zone-ajout { margin-bottom: 1rem; }
+    .graphique { width: 100%; min-height: 80px; overflow: hidden; }
+    .graphique svg { display: block; max-width: 100%; height: auto; }
+    .graphique text { font-family: Arial, Helvetica, sans-serif; fill: #374151; }
+    .graphique .barre-donnee:focus { outline: none; stroke: #1d4ed8; stroke-width: 3px; }
+    .graphique-vide { padding: 1rem; background: #f9fafb; color: var(--texte-discret); }
+    .legende-plateformes { display: grid; gap: 0.45rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
+    .legende-plateformes li { display: grid; grid-template-columns: 1rem 1fr auto; gap: 0.5rem; align-items: center; font-size: 0.88rem; }
+    .pastille { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; }
+    .total-publications { margin: 0.5rem 0; font-size: 1.05rem; font-weight: 700; }
+    .panneau { min-width: 0; }
+    .tableur-defilant { max-width: 100%; max-height: 34rem; overflow: auto; border: 1px solid var(--bordure); }
+    .aide-defilement { display: none; }
+    .tableur-admin { min-width: 1420px; font-size: 0.8rem; }
+    .tableur-admin th { position: sticky; top: 0; z-index: 2; }
+    .tableur-admin td { min-width: 92px; padding: 0.45rem; }
+    .tableur-admin td.compte-admin { min-width: 230px; }
+    .tableur-admin td.periode-admin { min-width: 145px; }
+    .tableur-admin input, .tableur-admin select { min-width: 88px; min-height: 40px; padding: 0.4rem; background: #fffbeb; font-size: 0.8rem; }
+    .tableur-admin .compte-admin select { min-width: 220px; }
+    .tableur-admin .periode-admin input { min-width: 135px; }
+    .tableur-admin .calcule { background: #f0fdf4; color: #14532d; font-weight: 700; white-space: nowrap; }
+    .tableur-admin .erreur-cellule { display: block; max-width: 150px; color: var(--danger); font-size: 0.72rem; }
+    .controles-analyse { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr); gap: 0.8rem; align-items: end; }
+    .controles-analyse label { display: block; margin-bottom: 0.3rem; font-weight: 700; }
+    .resume-admin { display: flex; flex-wrap: wrap; gap: 0.8rem 1.5rem; margin: 0.8rem 0; padding: 0.8rem; background: #f9fafb; }
+    .resume-admin strong { display: block; font-size: 1.25rem; }
+    .ligne-admin-modifiee { background: #fff7ed; }
+    .tableau-defilant { max-height: 36rem; overflow: auto; border: 1px solid var(--bordure); }
+    table { width: 100%; min-width: 1180px; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 0.65rem; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
+    th { position: sticky; top: 0; z-index: 1; background: #1f2937; color: #ffffff; }
+    td.nombre { text-align: right; white-space: nowrap; }
+    tbody tr:nth-child(even) { background: #f9fafb; }
+    td .lien-compte { font-weight: 700; overflow-wrap: anywhere; }
+    .actions-ligne { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .actions-ligne button { min-height: 38px; padding: 0.4rem 0.55rem; font-size: 0.8rem; }
+    #cartes-mobiles { display: none; }
+    .vide { padding: 1rem; color: var(--texte-discret); text-align: center; }
+    .champ-fichier { margin-top: 1rem; }
+    .champ-fichier input { padding: 0.45rem; }
+    .apercu { margin-top: 1rem; border: 2px solid #93c5fd; border-radius: 0.5rem; padding: 1rem; background: #eff6ff; }
+    .apercu.erreur-apercu { border-color: #fca5a5; background: #fef2f2; }
+    .apercu ul { margin-bottom: 0; }
+    .apercu table { min-width: 0; margin-top: 0.7rem; background: #ffffff; }
+    .apercu th { position: static; }
+    .mode-emploi li { margin-bottom: 0.45rem; }
+    .note-locale { border-left: 4px solid #f97316; padding-left: 0.8rem; }
+    footer { padding: 0.5rem 0 2rem; color: var(--texte-discret); font-size: 0.82rem; }
+    @media (max-width: 1000px) {
+      .grille-cartes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grille-graphiques { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .conteneur { padding: 0.75rem; }
+      button, .actions-ligne button, .filtres-operateurs button { min-height: 44px; }
+      .panneau, .carte { padding: 0.85rem; }
+      .grille-2, .grille-cartes, .grille-formulaire, .filtres, .controles-analyse { grid-template-columns: 1fr; }
+      .champ.large { grid-column: auto; }
+      .tableau-defilant { display: none; }
+      #cartes-mobiles { display: grid; gap: 0.75rem; }
+      .carte-compte { border: 1px solid var(--bordure); border-radius: 0.55rem; padding: 0.85rem; background: #ffffff; }
+      .carte-compte h3 { margin-bottom: 0.65rem; overflow-wrap: anywhere; }
+      .carte-compte dl { display: grid; grid-template-columns: minmax(110px, 0.8fr) 1.2fr; gap: 0.35rem 0.6rem; margin: 0; font-size: 0.88rem; }
+      .carte-compte dt { color: var(--texte-discret); font-weight: 700; }
+      .carte-compte dd { margin: 0; overflow-wrap: anywhere; }
+      .carte-compte .actions-ligne { margin-top: 0.75rem; }
+      .actions > button { flex: 1 1 100%; }
+      .filtres-operateurs { display: grid; grid-template-columns: 1fr; }
+      .filtres-operateurs button { width: 100%; border-radius: 0.45rem; }
+      .apercu { overflow-x: auto; }
+      .aide-defilement { display: block; }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <a class="lien-evitement" href="#contenu">Aller au contenu principal</a>
+  <main id="contenu" class="conteneur">
+    <header class="entete">
+      <span class="badge">Application autonome — utilisable hors ligne</span>
+      <h1>Corpus des comptes publics français au Maroc</h1>
+      <p class="discret">Comptes institutionnels et profils professionnels individuels publics. Instantané initial des compteurs relevés le <span id="date-reference">24 décembre 2026</span> : ces chiffres décrivent les audiences, et non l’activité de publication ni l’engagement sur la période du 1er septembre au 24 décembre 2026.</p>
+      <p class="petit discret">Aucune donnée n’est transmise. Les liens vers les comptes ne s’ouvrent que sur action explicite et nécessitent alors une connexion Internet.</p>
+    </header>
+    <section class="panneau avertissement" aria-labelledby="titre-limite">
+      <h2 id="titre-limite">Limite méthodologique importante</h2>
+      <p>Les plateformes ne publient pas les statistiques de publication et d’engagement sur une période donnée. Les impressions, la portée, les réactions, commentaires et partages agrégés sont réservés aux administrateurs des comptes. Les graphiques chiffrés utilisent uniquement les audiences publiques. Les comptes sans compteur public restent visibles dans les filtres et le tableau, avec la mention « Non publique » ou « Non affiché », et ne sont pas intégrés aux sommes ou aux graphiques. Les statistiques réservées aux administrateurs peuvent être saisies dans la section dédiée, puis conservées localement pour les analyses de tendances.</p>
+    </section>
+    <div class="grille-2">
+      <section class="panneau" aria-labelledby="titre-antennes">
+        <h2 id="titre-antennes">Les douze antennes de l’Institut français du Maroc</h2>
+        <ul id="liste-antennes" class="etiquettes"></ul>
+        <p class="petit discret">Safi est recensée séparément comme Alliance française et ne compte pas parmi ces douze antennes.</p>
+      </section>
+      <section class="panneau" aria-labelledby="titre-consulats">
+        <h2 id="titre-consulats">Les six consulats généraux de France au Maroc</h2>
+        <ul id="liste-consulats" class="etiquettes"></ul>
+        <p class="petit discret">Liste confirmée par les pages institutionnelles de La France au Maroc, au 24 décembre 2026.</p>
+      </section>
+    </div>
+    <section class="panneau" aria-labelledby="titre-filtres">
+      <h2 id="titre-filtres">Recherche et filtres</h2>
+      <div class="filtres">
+        <div><label for="recherche">Recherche par ville, compte ou entité</label><input id="recherche" type="search" placeholder="Ville, compte, entité…" autocomplete="off"></div>
+        <div><label for="filtre-plateforme">Plateforme</label><select id="filtre-plateforme"></select></div>
+      </div>
+      <fieldset><legend>Opérateurs — plusieurs choix possibles</legend><div id="filtres-operateurs" class="filtres-operateurs"></div></fieldset>
+      <div class="actions"><button id="tous-operateurs" type="button">Tous les opérateurs</button></div>
+      <label class="case" for="echelle-log"><input id="echelle-log" type="checkbox"><span>Échelle logarithmique pour les audiences</span></label>
+      <div class="actions">
+        <button id="basculer-edition" type="button" aria-pressed="false">Modifier les données</button>
+        <button id="reinitialiser" type="button" class="danger">Réinitialiser</button>
+      </div>
+      <p id="etat-edition" class="petit discret">Mode consultation : les modifications sont désactivées.</p>
+      <p id="confirmation-sauvegarde" class="sauvegarde" role="status" aria-live="polite"></p>
+    </section>
+    <section id="zone-edition" class="panneau" aria-labelledby="titre-edition" hidden="">
+      <h2 id="titre-edition">Édition simple des données</h2>
+      <p class="discret">Les champs marqués d’un <span class="obligatoire">*</span> sont obligatoires. Laissez l’audience ou les publications vides si la donnée n’est pas publique.</p>
+      <div class="zone-ajout"><button id="ajouter-compte" type="button" class="primaire">Ajouter un compte</button></div>
+      <form id="formulaire-compte" novalidate="" hidden="">
+        <h3 id="titre-formulaire">Ajouter un compte</h3>
+        <div class="grille-formulaire">
+          <div class="champ"><label for="champ-operateur">Opérateur <span class="obligatoire">*</span></label><input id="champ-operateur" list="liste-operateurs" autocomplete="off" aria-describedby="erreur-operateur"><p id="erreur-operateur" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-entite">Entité <span class="obligatoire">*</span></label><input id="champ-entite" autocomplete="off" aria-describedby="erreur-entite"><p id="erreur-entite" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-ville">Ville <span class="obligatoire">*</span></label><input id="champ-ville" autocomplete="off" aria-describedby="erreur-ville"><p id="erreur-ville" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-plateforme">Plateforme <span class="obligatoire">*</span></label><input id="champ-plateforme" list="liste-plateformes" autocomplete="off" aria-describedby="erreur-plateforme"><p id="erreur-plateforme" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-compte">Identifiant du compte <span class="obligatoire">*</span></label><input id="champ-compte" autocomplete="off" aria-describedby="erreur-compte"><p id="erreur-compte" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-url">URL <span class="obligatoire">*</span></label><input id="champ-url" type="url" inputmode="url" placeholder="https://…" aria-describedby="erreur-url"><p id="erreur-url" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-abonnes">Audience publique</label><input id="champ-abonnes" type="number" min="0" step="1" inputmode="numeric" aria-describedby="erreur-abonnes"><p id="erreur-abonnes" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-publications">Publications cumulées</label><input id="champ-publications" type="number" min="0" step="1" inputmode="numeric" aria-describedby="erreur-publications"><p id="erreur-publications" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-dateReleve">Date du relevé <span class="obligatoire">*</span></label><input id="champ-dateReleve" type="date" aria-describedby="erreur-dateReleve"><p id="erreur-dateReleve" class="erreur-champ"></p></div>
+          <div class="champ"><label for="champ-statut">Statut <span class="obligatoire">*</span></label><input id="champ-statut" autocomplete="off" aria-describedby="erreur-statut"><p id="erreur-statut" class="erreur-champ"></p></div>
+        </div>
+        <datalist id="liste-operateurs"></datalist>
+        <datalist id="liste-plateformes"></datalist>
+        <div class="actions"><button type="submit" class="primaire">Enregistrer le compte</button><button id="annuler-edition" type="button">Annuler</button></div>
+      </form>
+    </section>
+    <section class="grille-cartes" aria-label="Synthèse des comptes filtrés">
+      <article class="carte"><span class="etiquette">Comptes affichés</span><strong id="stat-comptes" class="valeur">0</strong><span id="stat-comptes-detail" class="petit discret"></span></article>
+      <article class="carte"><span class="etiquette">Avec audience publique</span><strong id="stat-comptes-audience" class="valeur">0</strong><span class="petit discret">Comptes intégrés aux calculs d’audience</span></article>
+      <article class="carte"><span class="etiquette">Audience cumulée disponible</span><strong id="stat-audience" class="valeur">0</strong><span class="petit discret">Doublons possibles entre plateformes</span></article>
+      <article class="carte"><span class="etiquette">Plus grande audience</span><strong id="stat-max-compte" class="valeur texte">Non disponible</strong><span id="stat-max-valeur" class="petit discret">Aucun compte chiffré</span></article>
+    </section>
+    <section class="panneau" aria-labelledby="titre-graphique-audiences">
+      <h2 id="titre-graphique-audiences">Audience par compte, pour les seuls compteurs publics</h2>
+      <p id="description-audiences" class="petit discret"></p>
+      <div id="graphique-audiences" class="graphique"></div>
+    </section>
+    <div class="grille-graphiques">
+      <section class="panneau" aria-labelledby="titre-repartition">
+        <h2 id="titre-repartition">Répartition de l’audience publique par plateforme</h2>
+        <p class="petit discret">Somme des compteurs disponibles, et non nombre de comptes.</p>
+        <div id="graphique-plateformes" class="graphique"></div>
+        <ul id="legende-plateformes" class="legende-plateformes"></ul>
+      </section>
+      <section class="panneau" aria-labelledby="titre-publications">
+        <h2 id="titre-publications">Compteurs cumulés de publications</h2>
+        <p class="petit discret">Total depuis la création du compte, et non publications sur la période étudiée.</p>
+        <p id="total-publications" class="total-publications"></p>
+        <div id="graphique-publications" class="graphique"></div>
+      </section>
+    </div>
+    <section class="panneau" aria-labelledby="titre-detail">
+      <h2 id="titre-detail">Détail du corpus filtré</h2>
+      <p id="nombre-resultats" class="petit discret"></p>
+      <div class="tableau-defilant">
+        <table>
+          <thead><tr><th scope="col">Opérateur</th><th scope="col">Entité</th><th scope="col">Ville</th><th scope="col">Plateforme</th><th scope="col">Compte</th><th scope="col">Audience</th><th scope="col">Publications cumulées</th><th scope="col">Relevé</th><th scope="col">Statut</th><th scope="col" class="colonne-actions" hidden="">Actions</th></tr></thead>
+          <tbody id="corps-tableau"></tbody>
+        </table>
+      </div>
+      <div id="cartes-mobiles"></div>
+      <p id="aucun-resultat" class="vide" hidden="">Aucun compte ne correspond aux filtres actuels.</p>
+    </section>
+    <section class="panneau" aria-labelledby="titre-admin">
+      <h2 id="titre-admin">Saisie administrateur — publications et engagement</h2>
+      <p class="discret">Saisissez directement les statistiques obtenues dans les outils administrateurs des plateformes, une ligne par compte et par mois. Aucune donnée administrative n’est préremplie ou reconstituée.</p>
+      <div class="actions">
+        <button id="ajouter-releve" type="button">Ajouter une ligne</button>
+        <button id="enregistrer-releves" type="button" class="primaire">Enregistrer les relevés</button>
+        <button id="exporter-releves-csv" type="button">Exporter les relevés CSV</button>
+      </div>
+      <p id="etat-releves" class="petit discret">Les changements valides sont enregistrés automatiquement dans ce navigateur. Le bouton permet aussi de tout valider et enregistrer.</p>
+      <p id="confirmation-releves" class="sauvegarde" role="status" aria-live="polite"></p>
+      <p class="petit discret aide-defilement">Sur téléphone, faites défiler horizontalement le tableau pour atteindre toutes les colonnes et les calculs.</p>
+      <div class="tableur-defilant">
+        <table class="tableur-admin">
+          <thead><tr><th scope="col">Compte *</th><th scope="col">Mois *</th><th scope="col">Publications</th><th scope="col">Impressions</th><th scope="col">Portée</th><th scope="col">Réactions</th><th scope="col">Commentaires</th><th scope="col">Partages</th><th scope="col">Abonnés</th><th scope="col">Interactions calculées</th><th scope="col">Taux d’engagement calculé</th><th scope="col">Moyenne / publication calculée</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="corps-releves"></tbody>
+        </table>
+      </div>
+      <p id="aucun-releve" class="vide">Aucun relevé administrateur enregistré. Cliquez sur « Ajouter une ligne » pour commencer.</p>
+      <p class="petit discret">Interactions = réactions + commentaires + partages, uniquement si ces trois valeurs sont saisies. Taux d’engagement = interactions / portée × 100. Moyenne = interactions / publications. Les cellules laissées vides ne sont jamais remplacées par zéro. Les exports reprennent les relevés enregistrés, pas les cellules en cours de modification.</p>
+    </section>
+    <section class="panneau" aria-labelledby="titre-analyses">
+      <h2 id="titre-analyses">Analyses et tendances des relevés administrateur</h2>
+      <div class="resume-admin" aria-label="Synthèse des relevés administrateur">
+        <div><span class="petit discret">Relevés enregistrés</span><strong id="stat-releves">0</strong></div>
+        <div><span class="petit discret">Comptes suivis</span><strong id="stat-comptes-suivis">0</strong></div>
+        <div><span class="petit discret">Publications saisies</span><strong id="stat-publications-admin">0</strong></div>
+        <div><span class="petit discret">Dernière période</span><strong id="stat-derniere-periode">Non affiché</strong></div>
+      </div>
+      <div class="controles-analyse">
+        <div><label for="analyse-compte">Compte à analyser</label><select id="analyse-compte"></select></div>
+        <div><label for="analyse-metrique">Indicateur à visualiser</label><select id="analyse-metrique"><option value="publications">Publications</option><option value="impressions">Impressions</option><option value="portee">Portée</option><option value="reactions">Réactions</option><option value="commentaires">Commentaires</option><option value="partages">Partages</option><option value="abonnes">Abonnés</option><option value="engagement">Taux d’engagement (%)</option></select></div>
+      </div>
+      <p id="resume-croissance" class="total-publications">Aucune progression d’audience à afficher sans relevés administrateur.</p>
+      <p id="description-tendance" class="petit discret">Les tendances utiliseront uniquement les valeurs administrateur enregistrées. Les valeurs absentes resteront visibles comme des interruptions, jamais comme des zéros.</p>
+      <div id="graphique-tendance" class="graphique"></div>
+      <div class="actions"><button id="exporter-powerpoint" type="button">Exporter la slide PowerPoint du compte analysé</button></div>
+      <p class="petit discret">La slide contient les courbes de taux d’engagement et d’audience administrateur, ainsi que la progression entre le premier et le dernier relevé disponible.</p>
+    </section>
+    <section class="panneau" aria-labelledby="titre-transfert">
+      <h2 id="titre-transfert">Sauvegarde et transfert</h2>
+      <p class="discret">Les exports JSON et HTML contiennent tous les comptes et les relevés administrateur enregistrés, y compris ceux masqués par les filtres.</p>
+      <div class="actions">
+        <button id="exporter-json" type="button">Exporter une sauvegarde JSON</button>
+        <button id="exporter-csv" type="button">Exporter CSV UTF-8 pour Excel français</button>
+        <button id="exporter-excel-consolide" type="button">Exporter le classeur Excel consolidé (.xlsx)</button>
+        <button id="telecharger-html" type="button" class="primaire">Télécharger une copie HTML à jour</button>
+      </div>
+      <div class="champ-fichier">
+        <label for="import-fichier">Importer un fichier JSON ou CSV</label>
+        <input id="import-fichier" type="file" accept=".json,.csv,application/json,text/csv">
+        <p class="petit discret">L’import affiche toujours une validation et un aperçu avant tout remplacement.</p>
+      </div>
+      <div id="apercu-import" class="apercu" hidden="">
+        <h3>Aperçu avant import</h3>
+        <div id="contenu-apercu"></div>
+        <div class="actions"><button id="confirmer-import" type="button" class="primaire">Confirmer le remplacement</button><button id="annuler-import" type="button">Annuler</button></div>
+      </div>
+      <p id="message-general" class="message" role="status" aria-live="polite"></p>
+    </section>
+    <section class="panneau" aria-labelledby="titre-mode-emploi">
+      <h2 id="titre-mode-emploi">Mode d’emploi</h2>
+      <ol class="mode-emploi">
+        <li>Ouvrir ce fichier <strong>index.html</strong> par double-clic dans un navigateur récent.</li>
+        <li>Consulter les comptes, puis utiliser la recherche et les filtres si nécessaire.</li>
+        <li>Cliquer sur « Modifier les données » pour activer le mode édition, puis ajouter, modifier ou supprimer un compte.</li>
+        <li>Dans « Saisie administrateur », ajouter une ligne par compte et par mois, remplir les statistiques obtenues dans les outils administrateurs, puis enregistrer. Les changements valides sont aussi sauvegardés automatiquement.</li>
+        <li>Consulter les calculs et choisir un compte et un indicateur dans « Analyses et tendances ».</li>
+        <li>Télécharger une copie HTML à jour ou une sauvegarde JSON. Les boutons d’export permettent aussi d’obtenir les CSV, le classeur Excel consolidé (.xlsx) et la slide PowerPoint (.pptx) du compte analysé.</li>
+        <li>Transférer ce fichier par courriel, clé USB ou service de partage, puis l’ouvrir sur l’autre appareil.</li>
+      </ol>
+      <p class="note-locale">Le <strong>localStorage</strong> conserve les comptes et les relevés administrateur dans ce navigateur et sur cet appareil. Les modifications ne se synchronisent pas automatiquement. Pour les transférer, il faut utiliser la copie HTML à jour ou le fichier JSON. Aucun classeur Excel n’est nécessaire pour saisir les statistiques dans l’interface ou pour consulter les analyses.</p>
+    </section>
+    <section class="panneau" aria-labelledby="titre-tendances">
+      <h2 id="titre-tendances">Méthode pour alimenter les tendances</h2>
+      <ol>
+        <li>Dans les outils administrateurs de chaque plateforme, relever les statistiques de la période choisie, à partir du 1er septembre 2026 pour le corpus initial.</li>
+        <li>Reporter ces valeurs dans le tableau « Saisie administrateur » de la présente interface : publications, impressions, portée, réactions, commentaires, partages et abonnés.</li>
+        <li>Enregistrer les relevés. Les interactions, les taux d’engagement, les moyennes par publication et les graphiques de tendances se calculent alors à partir des seules valeurs saisies.</li>
+      </ol>
+      <p class="petit discret">Les relevés administrateur sont distincts des audiences publiques initiales. Ils sont conservés localement et inclus dans les copies HTML et les sauvegardes JSON.</p>
+    </section>
+    <footer>Sources initiales : pages publiques des comptes et sites institutionnels, consultés le 24 décembre 2026. Les profils de Philippe Lalliot, Charles Thépaut et Catherine Bonnaud sont des profils professionnels publics. Les valeurs arrondies et les relevés divergents sont signalés dans le champ « Statut ». Aucun historique n’est reconstitué.</footer>
+  </main>
+  <!-- Référence initiale conservée pour que Réinitialiser restaure toujours les 54 comptes d’origine, y compris dans une copie modifiée. -->
+  <script id="donnees-reference-initiales" type="application/json">
+{
+  "idDocument": "corpus-comptes-maroc-initial-v1",
+  "revision": 0,
+  "modifieLe": null,
+  "dateReleve": "2026-12-24",
+  "antennes": [
+    "Agadir",
+    "Casablanca",
+    "El Jadida",
+    "Essaouira",
+    "Fès",
+    "Kénitra",
+    "Marrakech",
+    "Meknès",
+    "Oujda",
+    "Rabat",
+    "Tanger",
+    "Tétouan"
+  ],
+  "consulats": [
+    "Agadir",
+    "Casablanca",
+    "Fès",
+    "Marrakech",
+    "Rabat",
+    "Tanger"
+  ],
+  "comptes": [
+    {
+      "operateur": "Ambassade de France",
+      "entite": "Ambassade de France au Maroc",
+      "ville": "Rabat",
+      "plateforme": "Facebook",
+      "compte": "lafranceaumaroc",
+      "url": "https://www.facebook.com/lafranceaumaroc/",
+      "abonnes": 458823,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Ambassade de France",
+      "entite": "Ambassade de France au Maroc",
+      "ville": "Rabat",
+      "plateforme": "Instagram",
+      "compte": "@lafranceaumaroc",
+      "url": "https://www.instagram.com/lafranceaumaroc/",
+      "abonnes": 49000,
+      "publications": 990,
+      "statut": "Vérifié (arrondi 49 K)"
+    },
+    {
+      "operateur": "Ambassade de France",
+      "entite": "Ambassade de France au Maroc",
+      "ville": "Rabat",
+      "plateforme": "X (Twitter)",
+      "compte": "@AmbaFranceMaroc",
+      "url": "https://x.com/AmbaFranceMaroc",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Rabat",
+      "ville": "Rabat",
+      "plateforme": "Facebook",
+      "compte": "ConsulatFranceRabat",
+      "url": "https://www.facebook.com/ConsulatFranceRabat/",
+      "abonnes": 23208,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Casablanca",
+      "ville": "Casablanca",
+      "plateforme": "Facebook",
+      "compte": "profile.php?id=100064933950161",
+      "url": "https://www.facebook.com/profile.php?id=100064933950161",
+      "abonnes": 6510,
+      "publications": null,
+      "statut": "Vérifié (6 043 à 6 510 selon les relevés)"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Marrakech",
+      "ville": "Marrakech",
+      "plateforme": "Facebook",
+      "compte": "ConsulatFranceMarrakech",
+      "url": "https://www.facebook.com/ConsulatFranceMarrakech/",
+      "abonnes": 7432,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français du Maroc (tête de réseau)",
+      "ville": "Rabat",
+      "plateforme": "Instagram",
+      "compte": "@ifmaroc",
+      "url": "https://www.instagram.com/ifmaroc/",
+      "abonnes": 31000,
+      "publications": 1621,
+      "statut": "Vérifié (arrondi 31 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français du Maroc (tête de réseau)",
+      "ville": "Rabat",
+      "plateforme": "YouTube",
+      "compte": "ifMaroc",
+      "url": "https://www.youtube.com/channel/UCUzueLif51XYwU_JMaPYIbg",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Casablanca",
+      "ville": "Casablanca",
+      "plateforme": "Instagram",
+      "compte": "@ifcasablanca",
+      "url": "https://www.instagram.com/ifcasablanca/",
+      "abonnes": 28000,
+      "publications": 1244,
+      "statut": "Vérifié (arrondi 28 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Casablanca",
+      "ville": "Casablanca",
+      "plateforme": "Facebook",
+      "compte": "institutfrancaisdecasablanca",
+      "url": "https://www.facebook.com/institutfrancaisdecasablanca/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Rabat",
+      "ville": "Rabat",
+      "plateforme": "Facebook",
+      "compte": "InstitutfrancaisRabat",
+      "url": "https://www.facebook.com/InstitutfrancaisRabat/",
+      "abonnes": 44925,
+      "publications": null,
+      "statut": "Vérifié (mentions J'aime)"
+    },
+    {
+      "operateur": "AFD",
+      "entite": "Groupe AFD (compte global)",
+      "ville": "Paris",
+      "plateforme": "LinkedIn",
+      "compte": "agence-francaise-de-developpement",
+      "url": "https://ma.linkedin.com/company/agence-francaise-de-developpement",
+      "abonnes": 341916,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "AFD",
+      "entite": "Groupe AFD (compte global)",
+      "ville": "Paris",
+      "plateforme": "X (Twitter)",
+      "compte": "@AFD_France et @AFD_en",
+      "url": "https://twitter.com/AFD_en",
+      "abonnes": 32100,
+      "publications": null,
+      "statut": "Vérifié pour @AFD_en (32,1 K)"
+    },
+    {
+      "operateur": "AFD",
+      "entite": "Groupe AFD (compte global)",
+      "ville": "Paris",
+      "plateforme": "Facebook",
+      "compte": "AFDOfficiel",
+      "url": "https://www.facebook.com/AFDOfficiel/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Identifiant à confirmer"
+    },
+    {
+      "operateur": "Expertise France",
+      "entite": "Expertise France (compte global, projets au Maroc)",
+      "ville": "Paris",
+      "plateforme": "Facebook",
+      "compte": "expertisefrance",
+      "url": "https://www.facebook.com/expertisefrance/",
+      "abonnes": 40059,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Expertise France",
+      "entite": "Expertise France (compte global, projets au Maroc)",
+      "ville": "Paris",
+      "plateforme": "X (Twitter)",
+      "compte": "@expertisefrance",
+      "url": "https://twitter.com/expertisefrance",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Expertise France",
+      "entite": "Expertise France (compte global, projets au Maroc)",
+      "ville": "Paris",
+      "plateforme": "LinkedIn",
+      "compte": "expertise-france",
+      "url": "https://www.linkedin.com/company/expertise-france",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Campus France",
+      "entite": "Campus France Maroc",
+      "ville": "Rabat et espaces régionaux",
+      "plateforme": "Facebook",
+      "compte": "maroccampusfrance",
+      "url": "https://www.facebook.com/maroccampusfrance/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Business France",
+      "entite": "Business France Maroc (bureau de Casablanca)",
+      "ville": "Casablanca",
+      "plateforme": "LinkedIn",
+      "compte": "Page Business France Maroc (slug business-france-maroc)",
+      "url": "https://world.businessfrance.fr/afrique-du-nord/business-france-en-afrique-du-nord/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Existence attestée par des publications, URL de page à confirmer"
+    },
+    {
+      "operateur": "Business France",
+      "entite": "Business France (compte global)",
+      "ville": "Paris",
+      "plateforme": "LinkedIn",
+      "compte": "business-france",
+      "url": "https://fr.linkedin.com/company/business-france",
+      "abonnes": 213701,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Ambassade de France",
+      "entite": "Service économique régional de Rabat (DG Trésor)",
+      "ville": "Rabat",
+      "plateforme": "LinkedIn",
+      "compte": "service-economique-régional-de-rabat",
+      "url": "https://ma.linkedin.com/company/service-economique-r%C3%A9gional-de-rabat",
+      "abonnes": 3640,
+      "publications": null,
+      "statut": "Vérifié ; un autre résultat public affiche 2 762 abonnés"
+    },
+    {
+      "operateur": "Profils individuels publics",
+      "entite": "Philippe Lalliot, ambassadeur de France au Maroc",
+      "ville": "Rabat",
+      "plateforme": "LinkedIn",
+      "compte": "philippe-lalliot-4b601b34",
+      "url": "https://www.linkedin.com/in/philippe-lalliot-4b601b34/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié ; notice biographique sur ma.diplomatie.gouv.fr"
+    },
+    {
+      "operateur": "Profils individuels publics",
+      "entite": "Charles Thépaut, chef de mission adjoint",
+      "ville": "Rabat",
+      "plateforme": "LinkedIn",
+      "compte": "charlesthepaut",
+      "url": "https://fr.linkedin.com/in/charlesthepaut",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié ; orthographe « Thépaut » confirmée par les sources publiques"
+    },
+    {
+      "operateur": "Profils individuels publics",
+      "entite": "Charles Thépaut, chef de mission adjoint",
+      "ville": "Rabat",
+      "plateforme": "X (Twitter)",
+      "compte": "@diplocharlie",
+      "url": "https://x.com/diplocharlie",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié ; profil public lié à @AmbaFranceMaroc"
+    },
+    {
+      "operateur": "Profils individuels publics",
+      "entite": "Catherine Bonnaud, directrice de l’AFD au Maroc",
+      "ville": "Casablanca",
+      "plateforme": "LinkedIn",
+      "compte": "catherine-bonnaud-0a36a45",
+      "url": "https://ma.linkedin.com/in/catherine-bonnaud-0a36a45/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié après clarification ; orthographe « Bonnaud »"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français du Maroc (tête de réseau)",
+      "ville": "Rabat",
+      "plateforme": "Facebook",
+      "compte": "InstitutFrancaisDuMaroc",
+      "url": "https://www.facebook.com/InstitutFrancaisDuMaroc/",
+      "abonnes": 146902,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Agadir",
+      "ville": "Agadir",
+      "plateforme": "Facebook",
+      "compte": "consulfrance.agadir",
+      "url": "https://www.facebook.com/consulfrance.agadir/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Agadir",
+      "ville": "Agadir",
+      "plateforme": "Instagram",
+      "compte": "@consulatfranceagadir",
+      "url": "https://www.instagram.com/consulatfranceagadir/",
+      "abonnes": 1324,
+      "publications": 119,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Fès",
+      "ville": "Fès",
+      "plateforme": "Facebook",
+      "compte": "Consulat général de France à Fès, 100068186381760",
+      "url": "https://www.facebook.com/people/Consulat-g%C3%A9n%C3%A9ral-de-France-%C3%A0-F%C3%A8s/100068186381760/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Page vérifiée ; audience non retenue en raison de relevés publics divergents"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Tanger",
+      "ville": "Tanger",
+      "plateforme": "Facebook",
+      "compte": "france.tanger",
+      "url": "https://www.facebook.com/france.tanger/",
+      "abonnes": 49320,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Agadir",
+      "ville": "Agadir",
+      "plateforme": "Facebook",
+      "compte": "institutfrancaisagadir",
+      "url": "https://www.facebook.com/institutfrancaisagadir/?locale=fr_FR",
+      "abonnes": 41834,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Agadir",
+      "ville": "Agadir",
+      "plateforme": "Instagram",
+      "compte": "@if_agadir",
+      "url": "https://www.instagram.com/if_agadir/?hl=fr",
+      "abonnes": 12000,
+      "publications": 1106,
+      "statut": "Vérifié (audience arrondie 12 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’El Jadida",
+      "ville": "El Jadida",
+      "plateforme": "Facebook",
+      "compte": "ifeljadida",
+      "url": "https://www.facebook.com/ifeljadida/?locale=fr_FR",
+      "abonnes": 22309,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’El Jadida",
+      "ville": "El Jadida",
+      "plateforme": "Instagram",
+      "compte": "@if_eljadida",
+      "url": "https://www.instagram.com/if_eljadida/",
+      "abonnes": 6766,
+      "publications": 647,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Essaouira",
+      "ville": "Essaouira",
+      "plateforme": "Facebook",
+      "compte": "Institut.Francais.Essaouira",
+      "url": "https://www.facebook.com/Institut.Francais.Essaouira/?locale=fr_FR",
+      "abonnes": 11478,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Essaouira",
+      "ville": "Essaouira",
+      "plateforme": "Instagram",
+      "compte": "@ifessaouira",
+      "url": "https://www.instagram.com/ifessaouira/?hl=fr",
+      "abonnes": 5856,
+      "publications": 1237,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Fès",
+      "ville": "Fès",
+      "plateforme": "Facebook",
+      "compte": "Institut Français de Fès, 100063610254558",
+      "url": "https://www.facebook.com/p/Institut-Fran%C3%A7ais-de-F%C3%A8s-100063610254558/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Page identifiée ; contenu public non accessible lors du relevé"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Fès",
+      "ville": "Fès",
+      "plateforme": "Instagram",
+      "compte": "@if_fes",
+      "url": "https://www.instagram.com/if_fes/?hl=fr",
+      "abonnes": 6820,
+      "publications": 902,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Kénitra",
+      "ville": "Kénitra",
+      "plateforme": "Facebook",
+      "compte": "InstitutFrancaisDeKenitra",
+      "url": "https://www.facebook.com/InstitutFrancaisDeKenitra/?locale=fr_FR",
+      "abonnes": 18427,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Kénitra",
+      "ville": "Kénitra",
+      "plateforme": "Instagram",
+      "compte": "@ifmkenitra",
+      "url": "https://www.instagram.com/ifmkenitra/?hl=fr",
+      "abonnes": 7945,
+      "publications": 1299,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Marrakech",
+      "ville": "Marrakech",
+      "plateforme": "Facebook",
+      "compte": "InstitutFrancaisDeMarrakech",
+      "url": "https://www.facebook.com/InstitutFrancaisDeMarrakech/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Marrakech",
+      "ville": "Marrakech",
+      "plateforme": "Instagram",
+      "compte": "@ifmarrakech",
+      "url": "https://www.instagram.com/ifmarrakech/?hl=fr",
+      "abonnes": 20000,
+      "publications": 2101,
+      "statut": "Vérifié (audience arrondie 20 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Meknès",
+      "ville": "Meknès",
+      "plateforme": "Facebook",
+      "compte": "ifmeknes",
+      "url": "https://www.facebook.com/ifmeknes/",
+      "abonnes": 48640,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Meknès",
+      "ville": "Meknès",
+      "plateforme": "Instagram",
+      "compte": "@ifmeknes",
+      "url": "https://www.instagram.com/ifmeknes/?hl=fr",
+      "abonnes": 7405,
+      "publications": 1402,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Oujda",
+      "ville": "Oujda",
+      "plateforme": "Facebook",
+      "compte": "ifoujda",
+      "url": "https://www.facebook.com/ifoujda/?locale=fr_FR",
+      "abonnes": 79436,
+      "publications": null,
+      "statut": "Vérifié (mentions J'aime)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Oujda",
+      "ville": "Oujda",
+      "plateforme": "Instagram",
+      "compte": "@ifoujda",
+      "url": "https://www.instagram.com/ifoujda/",
+      "abonnes": 16000,
+      "publications": 2626,
+      "statut": "Vérifié (audience arrondie 16 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Rabat",
+      "ville": "Rabat",
+      "plateforme": "Instagram",
+      "compte": "@institutfrancaisrabat",
+      "url": "https://www.instagram.com/institutfrancaisrabat/",
+      "abonnes": 19000,
+      "publications": 1208,
+      "statut": "Vérifié (audience arrondie 19 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tanger",
+      "ville": "Tanger",
+      "plateforme": "Facebook",
+      "compte": "institutfrancaisdetanger",
+      "url": "https://www.facebook.com/institutfrancaisdetanger/",
+      "abonnes": 32465,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tanger",
+      "ville": "Tanger",
+      "plateforme": "Instagram",
+      "compte": "@ifmtanger",
+      "url": "https://www.instagram.com/ifmtanger/",
+      "abonnes": 10000,
+      "publications": 1255,
+      "statut": "Vérifié (audience arrondie 10 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tétouan",
+      "ville": "Tétouan",
+      "plateforme": "Facebook",
+      "compte": "IFTetouan",
+      "url": "https://www.facebook.com/IFTetouan/",
+      "abonnes": 15870,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tétouan",
+      "ville": "Tétouan",
+      "plateforme": "Instagram",
+      "compte": "@iftetouan",
+      "url": "https://www.instagram.com/iftetouan/",
+      "abonnes": 6365,
+      "publications": 648,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tétouan",
+      "ville": "Tétouan",
+      "plateforme": "X (Twitter)",
+      "compte": "@inst_fr_tetouan",
+      "url": "https://x.com/inst_fr_tetouan",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Compte identifié ; activité récente à vérifier"
+    },
+    {
+      "operateur": "Alliances françaises",
+      "entite": "Alliance française de Safi (hors décompte des 12 antennes IFM)",
+      "ville": "Safi",
+      "plateforme": "Facebook",
+      "compte": "AFMSafi",
+      "url": "https://www.facebook.com/AFMSafi/",
+      "abonnes": 11755,
+      "publications": null,
+      "statut": "Vérifié (mentions J'aime)"
+    },
+    {
+      "operateur": "Alliances françaises",
+      "entite": "Alliance française de Safi (hors décompte des 12 antennes IFM)",
+      "ville": "Safi",
+      "plateforme": "Instagram",
+      "compte": "@afsafimaroc",
+      "url": "https://www.instagram.com/afsafimaroc/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Compte identifié"
+    }
+  ],
+  "relevesAdmin": []
+}
+  </script>
+  <!-- DEBUT_DONNEES -->
+  <script id="donnees-initiales" type="application/json">
+{
+  "idDocument": "corpus-comptes-maroc-initial-v1",
+  "revision": 0,
+  "modifieLe": null,
+  "dateReleve": "2026-12-24",
+  "antennes": [
+    "Agadir",
+    "Casablanca",
+    "El Jadida",
+    "Essaouira",
+    "Fès",
+    "Kénitra",
+    "Marrakech",
+    "Meknès",
+    "Oujda",
+    "Rabat",
+    "Tanger",
+    "Tétouan"
+  ],
+  "consulats": [
+    "Agadir",
+    "Casablanca",
+    "Fès",
+    "Marrakech",
+    "Rabat",
+    "Tanger"
+  ],
+  "comptes": [
+    {
+      "operateur": "Ambassade de France",
+      "entite": "Ambassade de France au Maroc",
+      "ville": "Rabat",
+      "plateforme": "Facebook",
+      "compte": "lafranceaumaroc",
+      "url": "https://www.facebook.com/lafranceaumaroc/",
+      "abonnes": 458823,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Ambassade de France",
+      "entite": "Ambassade de France au Maroc",
+      "ville": "Rabat",
+      "plateforme": "Instagram",
+      "compte": "@lafranceaumaroc",
+      "url": "https://www.instagram.com/lafranceaumaroc/",
+      "abonnes": 49000,
+      "publications": 990,
+      "statut": "Vérifié (arrondi 49 K)"
+    },
+    {
+      "operateur": "Ambassade de France",
+      "entite": "Ambassade de France au Maroc",
+      "ville": "Rabat",
+      "plateforme": "X (Twitter)",
+      "compte": "@AmbaFranceMaroc",
+      "url": "https://x.com/AmbaFranceMaroc",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Rabat",
+      "ville": "Rabat",
+      "plateforme": "Facebook",
+      "compte": "ConsulatFranceRabat",
+      "url": "https://www.facebook.com/ConsulatFranceRabat/",
+      "abonnes": 23208,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Casablanca",
+      "ville": "Casablanca",
+      "plateforme": "Facebook",
+      "compte": "profile.php?id=100064933950161",
+      "url": "https://www.facebook.com/profile.php?id=100064933950161",
+      "abonnes": 6510,
+      "publications": null,
+      "statut": "Vérifié (6 043 à 6 510 selon les relevés)"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Marrakech",
+      "ville": "Marrakech",
+      "plateforme": "Facebook",
+      "compte": "ConsulatFranceMarrakech",
+      "url": "https://www.facebook.com/ConsulatFranceMarrakech/",
+      "abonnes": 7432,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français du Maroc (tête de réseau)",
+      "ville": "Rabat",
+      "plateforme": "Instagram",
+      "compte": "@ifmaroc",
+      "url": "https://www.instagram.com/ifmaroc/",
+      "abonnes": 31000,
+      "publications": 1621,
+      "statut": "Vérifié (arrondi 31 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français du Maroc (tête de réseau)",
+      "ville": "Rabat",
+      "plateforme": "YouTube",
+      "compte": "ifMaroc",
+      "url": "https://www.youtube.com/channel/UCUzueLif51XYwU_JMaPYIbg",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Casablanca",
+      "ville": "Casablanca",
+      "plateforme": "Instagram",
+      "compte": "@ifcasablanca",
+      "url": "https://www.instagram.com/ifcasablanca/",
+      "abonnes": 28000,
+      "publications": 1244,
+      "statut": "Vérifié (arrondi 28 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Casablanca",
+      "ville": "Casablanca",
+      "plateforme": "Facebook",
+      "compte": "institutfrancaisdecasablanca",
+      "url": "https://www.facebook.com/institutfrancaisdecasablanca/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Rabat",
+      "ville": "Rabat",
+      "plateforme": "Facebook",
+      "compte": "InstitutfrancaisRabat",
+      "url": "https://www.facebook.com/InstitutfrancaisRabat/",
+      "abonnes": 44925,
+      "publications": null,
+      "statut": "Vérifié (mentions J'aime)"
+    },
+    {
+      "operateur": "AFD",
+      "entite": "Groupe AFD (compte global)",
+      "ville": "Paris",
+      "plateforme": "LinkedIn",
+      "compte": "agence-francaise-de-developpement",
+      "url": "https://ma.linkedin.com/company/agence-francaise-de-developpement",
+      "abonnes": 341916,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "AFD",
+      "entite": "Groupe AFD (compte global)",
+      "ville": "Paris",
+      "plateforme": "X (Twitter)",
+      "compte": "@AFD_France et @AFD_en",
+      "url": "https://twitter.com/AFD_en",
+      "abonnes": 32100,
+      "publications": null,
+      "statut": "Vérifié pour @AFD_en (32,1 K)"
+    },
+    {
+      "operateur": "AFD",
+      "entite": "Groupe AFD (compte global)",
+      "ville": "Paris",
+      "plateforme": "Facebook",
+      "compte": "AFDOfficiel",
+      "url": "https://www.facebook.com/AFDOfficiel/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Identifiant à confirmer"
+    },
+    {
+      "operateur": "Expertise France",
+      "entite": "Expertise France (compte global, projets au Maroc)",
+      "ville": "Paris",
+      "plateforme": "Facebook",
+      "compte": "expertisefrance",
+      "url": "https://www.facebook.com/expertisefrance/",
+      "abonnes": 40059,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Expertise France",
+      "entite": "Expertise France (compte global, projets au Maroc)",
+      "ville": "Paris",
+      "plateforme": "X (Twitter)",
+      "compte": "@expertisefrance",
+      "url": "https://twitter.com/expertisefrance",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Expertise France",
+      "entite": "Expertise France (compte global, projets au Maroc)",
+      "ville": "Paris",
+      "plateforme": "LinkedIn",
+      "compte": "expertise-france",
+      "url": "https://www.linkedin.com/company/expertise-france",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Campus France",
+      "entite": "Campus France Maroc",
+      "ville": "Rabat et espaces régionaux",
+      "plateforme": "Facebook",
+      "compte": "maroccampusfrance",
+      "url": "https://www.facebook.com/maroccampusfrance/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Business France",
+      "entite": "Business France Maroc (bureau de Casablanca)",
+      "ville": "Casablanca",
+      "plateforme": "LinkedIn",
+      "compte": "Page Business France Maroc (slug business-france-maroc)",
+      "url": "https://world.businessfrance.fr/afrique-du-nord/business-france-en-afrique-du-nord/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Existence attestée par des publications, URL de page à confirmer"
+    },
+    {
+      "operateur": "Business France",
+      "entite": "Business France (compte global)",
+      "ville": "Paris",
+      "plateforme": "LinkedIn",
+      "compte": "business-france",
+      "url": "https://fr.linkedin.com/company/business-france",
+      "abonnes": 213701,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Ambassade de France",
+      "entite": "Service économique régional de Rabat (DG Trésor)",
+      "ville": "Rabat",
+      "plateforme": "LinkedIn",
+      "compte": "service-economique-régional-de-rabat",
+      "url": "https://ma.linkedin.com/company/service-economique-r%C3%A9gional-de-rabat",
+      "abonnes": 3640,
+      "publications": null,
+      "statut": "Vérifié ; un autre résultat public affiche 2 762 abonnés"
+    },
+    {
+      "operateur": "Profils individuels publics",
+      "entite": "Philippe Lalliot, ambassadeur de France au Maroc",
+      "ville": "Rabat",
+      "plateforme": "LinkedIn",
+      "compte": "philippe-lalliot-4b601b34",
+      "url": "https://www.linkedin.com/in/philippe-lalliot-4b601b34/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié ; notice biographique sur ma.diplomatie.gouv.fr"
+    },
+    {
+      "operateur": "Profils individuels publics",
+      "entite": "Charles Thépaut, chef de mission adjoint",
+      "ville": "Rabat",
+      "plateforme": "LinkedIn",
+      "compte": "charlesthepaut",
+      "url": "https://fr.linkedin.com/in/charlesthepaut",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié ; orthographe « Thépaut » confirmée par les sources publiques"
+    },
+    {
+      "operateur": "Profils individuels publics",
+      "entite": "Charles Thépaut, chef de mission adjoint",
+      "ville": "Rabat",
+      "plateforme": "X (Twitter)",
+      "compte": "@diplocharlie",
+      "url": "https://x.com/diplocharlie",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié ; profil public lié à @AmbaFranceMaroc"
+    },
+    {
+      "operateur": "Profils individuels publics",
+      "entite": "Catherine Bonnaud, directrice de l’AFD au Maroc",
+      "ville": "Casablanca",
+      "plateforme": "LinkedIn",
+      "compte": "catherine-bonnaud-0a36a45",
+      "url": "https://ma.linkedin.com/in/catherine-bonnaud-0a36a45/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié après clarification ; orthographe « Bonnaud »"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français du Maroc (tête de réseau)",
+      "ville": "Rabat",
+      "plateforme": "Facebook",
+      "compte": "InstitutFrancaisDuMaroc",
+      "url": "https://www.facebook.com/InstitutFrancaisDuMaroc/",
+      "abonnes": 146902,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Agadir",
+      "ville": "Agadir",
+      "plateforme": "Facebook",
+      "compte": "consulfrance.agadir",
+      "url": "https://www.facebook.com/consulfrance.agadir/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Agadir",
+      "ville": "Agadir",
+      "plateforme": "Instagram",
+      "compte": "@consulatfranceagadir",
+      "url": "https://www.instagram.com/consulatfranceagadir/",
+      "abonnes": 1324,
+      "publications": 119,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Fès",
+      "ville": "Fès",
+      "plateforme": "Facebook",
+      "compte": "Consulat général de France à Fès, 100068186381760",
+      "url": "https://www.facebook.com/people/Consulat-g%C3%A9n%C3%A9ral-de-France-%C3%A0-F%C3%A8s/100068186381760/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Page vérifiée ; audience non retenue en raison de relevés publics divergents"
+    },
+    {
+      "operateur": "Consulats généraux",
+      "entite": "Consulat général de France à Tanger",
+      "ville": "Tanger",
+      "plateforme": "Facebook",
+      "compte": "france.tanger",
+      "url": "https://www.facebook.com/france.tanger/",
+      "abonnes": 49320,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Agadir",
+      "ville": "Agadir",
+      "plateforme": "Facebook",
+      "compte": "institutfrancaisagadir",
+      "url": "https://www.facebook.com/institutfrancaisagadir/?locale=fr_FR",
+      "abonnes": 41834,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Agadir",
+      "ville": "Agadir",
+      "plateforme": "Instagram",
+      "compte": "@if_agadir",
+      "url": "https://www.instagram.com/if_agadir/?hl=fr",
+      "abonnes": 12000,
+      "publications": 1106,
+      "statut": "Vérifié (audience arrondie 12 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’El Jadida",
+      "ville": "El Jadida",
+      "plateforme": "Facebook",
+      "compte": "ifeljadida",
+      "url": "https://www.facebook.com/ifeljadida/?locale=fr_FR",
+      "abonnes": 22309,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’El Jadida",
+      "ville": "El Jadida",
+      "plateforme": "Instagram",
+      "compte": "@if_eljadida",
+      "url": "https://www.instagram.com/if_eljadida/",
+      "abonnes": 6766,
+      "publications": 647,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Essaouira",
+      "ville": "Essaouira",
+      "plateforme": "Facebook",
+      "compte": "Institut.Francais.Essaouira",
+      "url": "https://www.facebook.com/Institut.Francais.Essaouira/?locale=fr_FR",
+      "abonnes": 11478,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Essaouira",
+      "ville": "Essaouira",
+      "plateforme": "Instagram",
+      "compte": "@ifessaouira",
+      "url": "https://www.instagram.com/ifessaouira/?hl=fr",
+      "abonnes": 5856,
+      "publications": 1237,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Fès",
+      "ville": "Fès",
+      "plateforme": "Facebook",
+      "compte": "Institut Français de Fès, 100063610254558",
+      "url": "https://www.facebook.com/p/Institut-Fran%C3%A7ais-de-F%C3%A8s-100063610254558/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Page identifiée ; contenu public non accessible lors du relevé"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Fès",
+      "ville": "Fès",
+      "plateforme": "Instagram",
+      "compte": "@if_fes",
+      "url": "https://www.instagram.com/if_fes/?hl=fr",
+      "abonnes": 6820,
+      "publications": 902,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Kénitra",
+      "ville": "Kénitra",
+      "plateforme": "Facebook",
+      "compte": "InstitutFrancaisDeKenitra",
+      "url": "https://www.facebook.com/InstitutFrancaisDeKenitra/?locale=fr_FR",
+      "abonnes": 18427,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Kénitra",
+      "ville": "Kénitra",
+      "plateforme": "Instagram",
+      "compte": "@ifmkenitra",
+      "url": "https://www.instagram.com/ifmkenitra/?hl=fr",
+      "abonnes": 7945,
+      "publications": 1299,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Marrakech",
+      "ville": "Marrakech",
+      "plateforme": "Facebook",
+      "compte": "InstitutFrancaisDeMarrakech",
+      "url": "https://www.facebook.com/InstitutFrancaisDeMarrakech/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Marrakech",
+      "ville": "Marrakech",
+      "plateforme": "Instagram",
+      "compte": "@ifmarrakech",
+      "url": "https://www.instagram.com/ifmarrakech/?hl=fr",
+      "abonnes": 20000,
+      "publications": 2101,
+      "statut": "Vérifié (audience arrondie 20 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Meknès",
+      "ville": "Meknès",
+      "plateforme": "Facebook",
+      "compte": "ifmeknes",
+      "url": "https://www.facebook.com/ifmeknes/",
+      "abonnes": 48640,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Meknès",
+      "ville": "Meknès",
+      "plateforme": "Instagram",
+      "compte": "@ifmeknes",
+      "url": "https://www.instagram.com/ifmeknes/?hl=fr",
+      "abonnes": 7405,
+      "publications": 1402,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Oujda",
+      "ville": "Oujda",
+      "plateforme": "Facebook",
+      "compte": "ifoujda",
+      "url": "https://www.facebook.com/ifoujda/?locale=fr_FR",
+      "abonnes": 79436,
+      "publications": null,
+      "statut": "Vérifié (mentions J'aime)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français d’Oujda",
+      "ville": "Oujda",
+      "plateforme": "Instagram",
+      "compte": "@ifoujda",
+      "url": "https://www.instagram.com/ifoujda/",
+      "abonnes": 16000,
+      "publications": 2626,
+      "statut": "Vérifié (audience arrondie 16 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Rabat",
+      "ville": "Rabat",
+      "plateforme": "Instagram",
+      "compte": "@institutfrancaisrabat",
+      "url": "https://www.instagram.com/institutfrancaisrabat/",
+      "abonnes": 19000,
+      "publications": 1208,
+      "statut": "Vérifié (audience arrondie 19 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tanger",
+      "ville": "Tanger",
+      "plateforme": "Facebook",
+      "compte": "institutfrancaisdetanger",
+      "url": "https://www.facebook.com/institutfrancaisdetanger/",
+      "abonnes": 32465,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tanger",
+      "ville": "Tanger",
+      "plateforme": "Instagram",
+      "compte": "@ifmtanger",
+      "url": "https://www.instagram.com/ifmtanger/",
+      "abonnes": 10000,
+      "publications": 1255,
+      "statut": "Vérifié (audience arrondie 10 K)"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tétouan",
+      "ville": "Tétouan",
+      "plateforme": "Facebook",
+      "compte": "IFTetouan",
+      "url": "https://www.facebook.com/IFTetouan/",
+      "abonnes": 15870,
+      "publications": null,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tétouan",
+      "ville": "Tétouan",
+      "plateforme": "Instagram",
+      "compte": "@iftetouan",
+      "url": "https://www.instagram.com/iftetouan/",
+      "abonnes": 6365,
+      "publications": 648,
+      "statut": "Vérifié"
+    },
+    {
+      "operateur": "Institut français du Maroc",
+      "entite": "Institut français de Tétouan",
+      "ville": "Tétouan",
+      "plateforme": "X (Twitter)",
+      "compte": "@inst_fr_tetouan",
+      "url": "https://x.com/inst_fr_tetouan",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Compte identifié ; activité récente à vérifier"
+    },
+    {
+      "operateur": "Alliances françaises",
+      "entite": "Alliance française de Safi (hors décompte des 12 antennes IFM)",
+      "ville": "Safi",
+      "plateforme": "Facebook",
+      "compte": "AFMSafi",
+      "url": "https://www.facebook.com/AFMSafi/",
+      "abonnes": 11755,
+      "publications": null,
+      "statut": "Vérifié (mentions J'aime)"
+    },
+    {
+      "operateur": "Alliances françaises",
+      "entite": "Alliance française de Safi (hors décompte des 12 antennes IFM)",
+      "ville": "Safi",
+      "plateforme": "Instagram",
+      "compte": "@afsafimaroc",
+      "url": "https://www.instagram.com/afsafimaroc/",
+      "abonnes": null,
+      "publications": null,
+      "statut": "Compte identifié"
+    }
+  ],
+  "relevesAdmin": []
+}
+  </script>
+  <!-- FIN_DONNEES -->
+  <script>
+    "use strict";
+
+    // Capture du programme avant toute modification du DOM : elle sert à produire une copie HTML fidèle.
+    const SOURCE_HTML_INITIALE = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    const DONNEES_INTEGREES = JSON.parse(document.getElementById("donnees-initiales").textContent);
+    const DONNEES_SOURCE = JSON.parse(document.getElementById("donnees-reference-initiales").textContent);
+    const CLE_STOCKAGE_BASE = "corpus-comptes-publics-maroc-v1";
+    const COULEURS_PLATEFORMES = {
+      "Facebook": "#1877F2",
+      "Instagram": "#C13584",
+      "LinkedIn": "#0A66C2",
+      "X (Twitter)": "#303030",
+      "YouTube": "#FF0000"
+    };
+    const CHAMPS = ["operateur", "entite", "ville", "plateforme", "compte", "url", "abonnes", "publications", "dateReleve", "statut"];
+    const CHAMPS_OBLIGATOIRES = ["operateur", "entite", "ville", "plateforme", "compte", "url", "dateReleve", "statut"];
+    const NOMS_CHAMPS = {
+      operateur: "Opérateur", entite: "Entité", ville: "Ville", plateforme: "Plateforme",
+      compte: "Identifiant du compte", url: "URL", abonnes: "Audience",
+      publications: "Publications cumulées", dateReleve: "Date du relevé", statut: "Statut"
+    };
+
+    // ÉTAT DE L’APPLICATION : les filtres et le mode édition ne sont pas enregistrés dans les données.
+    const etat = {
+      donnees: null,
+      cleStockage: "",
+      operateurs: new Set(),
+      plateforme: "Toutes",
+      recherche: "",
+      echelleLog: false,
+      edition: false,
+      indexEdition: null,
+      importEnAttente: null,
+      relevesBrouillon: null,
+      relevesModifies: false,
+      adminEvenementsAssocies: false,
+      analyseCompte: "",
+      analyseMetrique: "publications",
+      avertissementChargement: ""
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function copieProfonde(valeur) { return JSON.parse(JSON.stringify(valeur)); }
+    function formatNombre(valeur) { return new Intl.NumberFormat("fr-FR").format(valeur); }
+    function formatCompact(valeur) {
+      return new Intl.NumberFormat("fr-FR", { notation: "compact", maximumFractionDigits: 1 }).format(valeur);
+    }
+    function formatMetric(valeur, absence) {
+      return typeof valeur === "number" && Number.isFinite(valeur) ? formatNombre(valeur) : absence;
+    }
+    function dateValide(valeur) {
+      if (typeof valeur !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(valeur)) return false;
+      const date = new Date(valeur + "T00:00:00Z");
+      return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === valeur;
+    }
+    function formatDate(valeur) {
+      if (!dateValide(valeur)) return "Non affiché";
+      return new Intl.DateTimeFormat("fr-FR", { timeZone: "UTC" }).format(new Date(valeur + "T00:00:00Z"));
+    }
+    function dateDuCompte(compte) { return compte.dateReleve || etat.donnees.dateReleve || ""; }
+    function urlValide(valeur) {
+      try {
+        const url = new URL(valeur);
+        return url.protocol === "https:" || url.protocol === "http:";
+      } catch { return false; }
+    }
+    function nombreValide(valeur) {
+      return typeof valeur === "number" && Number.isFinite(valeur) && Number.isInteger(valeur) && valeur >= 0;
+    }
+    function normaliserRecherche(valeur) {
+      return String(valeur || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLocaleLowerCase("fr-FR").trim();
+    }
+    function tronquer(valeur, longueur) {
+      const texte = String(valeur);
+      return texte.length > longueur ? texte.slice(0, longueur - 1) + "…" : texte;
+    }
+    function ajouterTexte(parent, balise, texte, classe) {
+      const element = document.createElement(balise);
+      element.textContent = texte;
+      if (classe) element.className = classe;
+      parent.appendChild(element);
+      return element;
+    }
+    function creerSVG(balise, attributs = {}, texte) {
+      const element = document.createElementNS("http://www.w3.org/2000/svg", balise);
+      Object.entries(attributs).forEach(([nom, valeur]) => element.setAttribute(nom, String(valeur)));
+      if (texte !== undefined) element.textContent = texte;
+      return element;
+    }
+    function annonce(message, type = "succes") {
+      const zone = $("message-general");
+      zone.textContent = message;
+      zone.className = "message " + type;
+    }
+
+    // SAUVEGARDE LOCALE : chaque copie HTML possède une clé distincte pour ne pas écraser une autre copie.
+    function chargerDonnees() {
+      const integrees = copieProfonde(DONNEES_INTEGREES);
+      const identifiant = integrees.idDocument || "initial";
+      etat.cleStockage = CLE_STOCKAGE_BASE + ":" + encodeURIComponent(identifiant);
+      try {
+        const brut = localStorage.getItem(etat.cleStockage);
+        if (!brut) return integrees;
+        const sauvegarde = JSON.parse(brut);
+        if (sauvegarde.idDocument !== identifiant) return integrees;
+        const verification = validerDonneesImport(sauvegarde.donnees, integrees);
+        if (verification.erreurs.length === 0) return verification.donnees;
+        etat.avertissementChargement = "La sauvegarde locale était invalide ; les données intégrées au fichier ont été conservées.";
+      } catch {
+        etat.avertissementChargement = "La sauvegarde locale n’a pas pu être lue ; les données intégrées au fichier ont été conservées.";
+      }
+      return integrees;
+    }
+    function sauvegarderLocalement() {
+      try {
+        localStorage.setItem(etat.cleStockage, JSON.stringify({ idDocument: etat.donnees.idDocument, donnees: etat.donnees }));
+        $("confirmation-sauvegarde").textContent = "Sauvegarde locale effectuée à " + new Date().toLocaleTimeString("fr-FR") + ".";
+        return true;
+      } catch {
+        $("confirmation-sauvegarde").textContent = "Sauvegarde locale impossible dans ce navigateur. Pensez à exporter une copie HTML ou un JSON.";
+        return false;
+      }
+    }
+    function marquerModification() {
+      etat.donnees.revision = (Number.isInteger(etat.donnees.revision) ? etat.donnees.revision : 0) + 1;
+      etat.donnees.modifieLe = new Date().toISOString();
+      sauvegarderLocalement();
+    }
+
+    // AFFICHAGE : toutes les valeurs issues des données sont insérées avec textContent, jamais avec innerHTML.
+    function comptesFiltres() {
+      const recherche = normaliserRecherche(etat.recherche);
+      return etat.donnees.comptes.map((compte, index) => ({ compte, index })).filter(({ compte }) => {
+        const correspondanceOperateur = etat.operateurs.size === 0 || etat.operateurs.has(compte.operateur);
+        const correspondancePlateforme = etat.plateforme === "Toutes" || compte.plateforme === etat.plateforme;
+        const texte = normaliserRecherche([compte.operateur, compte.entite, compte.ville, compte.compte, compte.plateforme].join(" "));
+        return correspondanceOperateur && correspondancePlateforme && (!recherche || texte.includes(recherche));
+      });
+    }
+    function construireFiltres() {
+      const comptes = etat.donnees.comptes;
+      const operateurs = Array.from(new Set(comptes.map(compte => compte.operateur))).sort((a, b) => a.localeCompare(b, "fr"));
+      const plateformes = Array.from(new Set(comptes.map(compte => compte.plateforme))).sort((a, b) => a.localeCompare(b, "fr"));
+      etat.operateurs.forEach(operateur => { if (!operateurs.includes(operateur)) etat.operateurs.delete(operateur); });
+      if (etat.plateforme !== "Toutes" && !plateformes.includes(etat.plateforme)) etat.plateforme = "Toutes";
+      const zoneOperateurs = $("filtres-operateurs");
+      zoneOperateurs.textContent = "";
+      operateurs.forEach(operateur => {
+        const bouton = ajouterTexte(zoneOperateurs, "button", operateur, "bouton-filtre");
+        bouton.type = "button";
+        bouton.dataset.operateur = operateur;
+        bouton.setAttribute("aria-pressed", String(etat.operateurs.has(operateur)));
+      });
+      const select = $("filtre-plateforme");
+      select.textContent = "";
+      ["Toutes", ...plateformes].forEach(plateforme => {
+        const option = document.createElement("option");
+        option.value = plateforme;
+        option.textContent = plateforme === "Toutes" ? "Toutes les plateformes" : plateforme;
+        select.appendChild(option);
+      });
+      select.value = etat.plateforme;
+      [["liste-operateurs", operateurs], ["liste-plateformes", plateformes]].forEach(([id, valeurs]) => {
+        const liste = $(id);
+        liste.textContent = "";
+        valeurs.forEach(valeur => {
+          const option = document.createElement("option");
+          option.value = valeur;
+          liste.appendChild(option);
+        });
+      });
+    }
+    function synchroniserFiltres() {
+      $("recherche").value = etat.recherche;
+      $("filtre-plateforme").value = etat.plateforme;
+      $("echelle-log").checked = etat.echelleLog;
+      document.querySelectorAll("#filtres-operateurs button[data-operateur]").forEach(bouton => {
+        const actif = etat.operateurs.has(bouton.dataset.operateur);
+        bouton.setAttribute("aria-pressed", String(actif));
+        bouton.classList.toggle("actif", actif);
+      });
+    }
+    function afficherListesReference() {
+      [["liste-antennes", etat.donnees.antennes], ["liste-consulats", etat.donnees.consulats]].forEach(([id, valeurs]) => {
+        const liste = $(id);
+        liste.textContent = "";
+        (valeurs || []).forEach(valeur => ajouterTexte(liste, "li", valeur));
+      });
+      $("date-reference").textContent = formatDate(etat.donnees.dateReleve);
+    }
+    function afficherSynthese(filtres) {
+      const avecAudience = filtres.filter(({ compte }) => nombreValide(compte.abonnes));
+      const total = avecAudience.reduce((somme, { compte }) => somme + compte.abonnes, 0);
+      const plusGrand = avecAudience.slice().sort((a, b) => b.compte.abonnes - a.compte.abonnes)[0];
+      $("stat-comptes").textContent = formatNombre(filtres.length);
+      $("stat-comptes-detail").textContent = "sur " + formatNombre(etat.donnees.comptes.length) + " comptes au total";
+      $("stat-comptes-audience").textContent = formatNombre(avecAudience.length);
+      $("stat-audience").textContent = formatNombre(total);
+      $("stat-max-compte").textContent = plusGrand ? plusGrand.compte.compte : "Non disponible";
+      $("stat-max-valeur").textContent = plusGrand ? formatNombre(plusGrand.compte.abonnes) + " abonnés ou mentions J’aime" : "Aucun compte chiffré";
+      $("nombre-resultats").textContent = formatNombre(filtres.length) + " compte" + (filtres.length > 1 ? "s" : "") + " affiché" + (filtres.length > 1 ? "s" : "") + ".";
+    }
+    function creerLienCompte(compte) {
+      const lien = document.createElement("a");
+      lien.href = compte.url;
+      lien.target = "_blank";
+      lien.rel = "noopener noreferrer nofollow";
+      lien.textContent = compte.compte;
+      lien.className = "lien-compte";
+      lien.title = "Ouvrir le compte dans un nouvel onglet — connexion Internet requise";
+      return lien;
+    }
+    function creerActions(index, compte) {
+      const zone = document.createElement("div");
+      zone.className = "actions-ligne";
+      const modifier = ajouterTexte(zone, "button", "Modifier");
+      modifier.type = "button";
+      modifier.setAttribute("aria-label", "Modifier " + compte.compte);
+      modifier.addEventListener("click", () => ouvrirFormulaire(index));
+      const supprimer = ajouterTexte(zone, "button", "Supprimer", "danger");
+      supprimer.type = "button";
+      supprimer.setAttribute("aria-label", "Supprimer " + compte.compte);
+      supprimer.addEventListener("click", () => supprimerCompte(index));
+      return zone;
+    }
+    function ajouterCellule(ligne, valeur, classe) {
+      const cellule = document.createElement("td");
+      cellule.textContent = valeur;
+      if (classe) cellule.className = classe;
+      ligne.appendChild(cellule);
+      return cellule;
+    }
+    function afficherTableau(filtres) {
+      const corps = $("corps-tableau");
+      const cartes = $("cartes-mobiles");
+      corps.textContent = "";
+      cartes.textContent = "";
+      document.querySelectorAll(".colonne-actions").forEach(element => { element.hidden = !etat.edition; });
+      filtres.forEach(({ compte, index }) => {
+        const ligne = document.createElement("tr");
+        ligne.dataset.index = String(index);
+        ajouterCellule(ligne, compte.operateur);
+        ajouterCellule(ligne, compte.entite);
+        ajouterCellule(ligne, compte.ville);
+        const cellulePlateforme = ajouterCellule(ligne, "");
+        const pastille = document.createElement("span");
+        pastille.className = "pastille";
+        pastille.style.backgroundColor = COULEURS_PLATEFORMES[compte.plateforme] || "#6b7280";
+        pastille.setAttribute("aria-hidden", "true");
+        cellulePlateforme.appendChild(pastille);
+        cellulePlateforme.appendChild(document.createTextNode(" " + compte.plateforme));
+        const celluleCompte = ajouterCellule(ligne, "");
+        celluleCompte.appendChild(creerLienCompte(compte));
+        ajouterCellule(ligne, formatMetric(compte.abonnes, "Non publique"), "nombre");
+        ajouterCellule(ligne, formatMetric(compte.publications, "Non affiché"), "nombre");
+        ajouterCellule(ligne, formatDate(dateDuCompte(compte)));
+        ajouterCellule(ligne, compte.statut);
+        if (etat.edition) {
+          const celluleActions = ajouterCellule(ligne, "");
+          celluleActions.className = "colonne-actions";
+          celluleActions.appendChild(creerActions(index, compte));
+        }
+        corps.appendChild(ligne);
+        const carte = document.createElement("article");
+        carte.className = "carte-compte";
+        carte.dataset.index = String(index);
+        const titre = document.createElement("h3");
+        titre.appendChild(creerLienCompte(compte));
+        carte.appendChild(titre);
+        const definitions = document.createElement("dl");
+        const details = [
+          ["Opérateur", compte.operateur], ["Entité", compte.entite], ["Ville", compte.ville],
+          ["Plateforme", compte.plateforme], ["Audience", formatMetric(compte.abonnes, "Non publique")],
+          ["Publications cumulées", formatMetric(compte.publications, "Non affiché")],
+          ["Date du relevé", formatDate(dateDuCompte(compte))], ["Statut", compte.statut]
+        ];
+        details.forEach(([terme, valeur]) => {
+          ajouterTexte(definitions, "dt", terme);
+          ajouterTexte(definitions, "dd", valeur);
+        });
+        carte.appendChild(definitions);
+        if (etat.edition) carte.appendChild(creerActions(index, compte));
+        cartes.appendChild(carte);
+      });
+      $("aucun-resultat").hidden = filtres.length !== 0;
+    }
+    function afficherEtatEdition() {
+      const bouton = $("basculer-edition");
+      bouton.setAttribute("aria-pressed", String(etat.edition));
+      bouton.textContent = etat.edition ? "Quitter le mode édition" : "Modifier les données";
+      bouton.classList.toggle("actif", etat.edition);
+      $("zone-edition").hidden = !etat.edition;
+      $("etat-edition").textContent = etat.edition ? "Mode édition actif : utilisez les boutons Modifier ou Supprimer dans le tableau ou les fiches." : "Mode consultation : les modifications sont désactivées.";
+      if (!etat.edition) $("formulaire-compte").hidden = true;
+    }
+    function actualiserAffichage(reconstruireFiltres = false) {
+      if (reconstruireFiltres) construireFiltres();
+      synchroniserFiltres();
+      afficherListesReference();
+      afficherEtatEdition();
+      const filtres = comptesFiltres();
+      afficherSynthese(filtres);
+      dessinerGraphiques(filtres);
+      afficherTableau(filtres);
+      if (reconstruireFiltres && typeof actualiserInterfaceAdmin === "function") actualiserInterfaceAdmin(false);
+    }
+
+    // GRAPHIQUES : uniquement du SVG natif, sans bibliothèque ni ressource distante.
+    function messageGraphiqueVide(conteneur, message) {
+      conteneur.textContent = "";
+      ajouterTexte(conteneur, "p", message, "graphique-vide");
+    }
+    function dessinerBarresHorizontales(id, donnees, options) {
+      const conteneur = $(id);
+      if (donnees.length === 0) {
+        messageGraphiqueVide(conteneur, options.messageVide);
+        return;
+      }
+      conteneur.textContent = "";
+      const largeur = Math.max(300, Math.floor(conteneur.clientWidth || 640));
+      const petitEcran = largeur < 480;
+      const margeGauche = petitEcran ? 112 : 205;
+      const margeDroite = petitEcran ? 66 : 88;
+      const hauteurLigne = 36;
+      const haut = 12;
+      const bas = 42;
+      const hauteur = Math.max(150, haut + donnees.length * hauteurLigne + bas);
+      const largeurBarres = Math.max(45, largeur - margeGauche - margeDroite);
+      const maximum = Math.max(1, ...donnees.map(element => element.valeur));
+      const svg = creerSVG("svg", { width: largeur, height: hauteur, viewBox: "0 0 " + largeur + " " + hauteur, role: "img", "aria-label": options.titre });
+      [0, 0.5, 1].forEach(ratio => {
+        const x = margeGauche + ratio * largeurBarres;
+        svg.appendChild(creerSVG("line", { x1: x, y1: haut, x2: x, y2: hauteur - bas + 5, stroke: "#e5e7eb", "stroke-width": 1, "stroke-dasharray": "3 3" }));
+        const etiquette = options.formatAxe ? options.formatAxe(maximum * ratio) : formatCompact(maximum * ratio);
+        svg.appendChild(creerSVG("text", { x: x, y: hauteur - 12, "text-anchor": ratio === 0 ? "start" : ratio === 1 ? "end" : "middle", "font-size": 10 }, etiquette));
+      });
+      donnees.forEach((element, index) => {
+        const y = haut + index * hauteurLigne;
+        const longueur = element.valeur > 0 ? Math.max(2, element.valeur / maximum * largeurBarres) : 0;
+        svg.appendChild(creerSVG("text", { x: margeGauche - 7, y: y + 15, "text-anchor": "end", "font-size": petitEcran ? 10 : 11 }, tronquer(element.nom, petitEcran ? 17 : 30)));
+        const barre = creerSVG("rect", {
+          x: margeGauche, y: y, width: longueur, height: 21, rx: 3,
+          fill: element.couleur || "#FA500F", class: "barre-donnee", tabindex: 0,
+          role: "img", "aria-label": element.detail, "data-valeur": element.reel
+        });
+        barre.appendChild(creerSVG("title", {}, element.detail));
+        svg.appendChild(barre);
+        svg.appendChild(creerSVG("text", { x: margeGauche + largeurBarres + 6, y: y + 15, "font-size": petitEcran ? 9 : 10 }, formatCompact(element.reel)));
+      });
+      conteneur.appendChild(svg);
+    }
+    function dessinerGraphiques(filtres) {
+      const avecAudience = filtres.filter(({ compte }) => nombreValide(compte.abonnes));
+      const donneesAudience = avecAudience.slice().sort((a, b) => b.compte.abonnes - a.compte.abonnes).map(({ compte }) => ({
+        nom: compte.compte,
+        valeur: etat.echelleLog ? Math.log10(compte.abonnes + 1) : compte.abonnes,
+        reel: compte.abonnes,
+        couleur: COULEURS_PLATEFORMES[compte.plateforme] || "#FA500F",
+        detail: compte.compte + " — " + compte.plateforme + " — audience publique : " + formatNombre(compte.abonnes)
+      }));
+      $("description-audiences").textContent = etat.echelleLog ? "Échelle logarithmique : l’axe représente log10(audience + 1) ; les info-bulles et labels de barres affichent la valeur réelle." : "Survolez ou sélectionnez les barres pour le détail. Les comptes monde dominent l’échelle linéaire.";
+      dessinerBarresHorizontales("graphique-audiences", donneesAudience, {
+        titre: "Audience publique par compte",
+        messageVide: "Aucune audience publique pour les filtres actuels.",
+        formatAxe: etat.echelleLog ? valeur => formatNombre(Math.round(valeur * 10) / 10) : null
+      });
+      const avecPublications = filtres.filter(({ compte }) => nombreValide(compte.publications));
+      const totalPublications = avecPublications.reduce((somme, { compte }) => somme + compte.publications, 0);
+      $("total-publications").textContent = formatNombre(totalPublications) + " publications cumulées disponibles sur " + avecPublications.length + " compte" + (avecPublications.length > 1 ? "s" : "") + ".";
+      const donneesPublications = avecPublications.slice().sort((a, b) => b.compte.publications - a.compte.publications).map(({ compte }) => ({
+        nom: compte.compte, valeur: compte.publications, reel: compte.publications, couleur: "#C13584",
+        detail: compte.compte + " — " + formatNombre(compte.publications) + " publications cumulées"
+      }));
+      dessinerBarresHorizontales("graphique-publications", donneesPublications, {
+        titre: "Publications cumulées par compte", messageVide: "Aucun compteur de publications pour les filtres actuels."
+      });
+      dessinerRepartitionPlateformes(avecAudience);
+    }
+    function dessinerRepartitionPlateformes(avecAudience) {
+      const conteneur = $("graphique-plateformes");
+      const legende = $("legende-plateformes");
+      conteneur.textContent = "";
+      legende.textContent = "";
+      const agregats = new Map();
+      avecAudience.forEach(({ compte }) => agregats.set(compte.plateforme, (agregats.get(compte.plateforme) || 0) + compte.abonnes));
+      const donnees = Array.from(agregats, ([nom, valeur]) => ({ nom, valeur })).sort((a, b) => b.valeur - a.valeur);
+      const total = donnees.reduce((somme, element) => somme + element.valeur, 0);
+      if (total === 0) {
+        messageGraphiqueVide(conteneur, "Aucune audience publique à répartir.");
+        return;
+      }
+      const svg = creerSVG("svg", { width: 250, height: 250, viewBox: "0 0 250 250", role: "img", "aria-label": "Répartition de l’audience publique par plateforme" });
+      let angle = -Math.PI / 2;
+      donnees.forEach(element => {
+        const proportion = element.valeur / total;
+        const angleSuivant = angle + proportion * Math.PI * 2;
+        const couleur = COULEURS_PLATEFORMES[element.nom] || "#6b7280";
+        const detail = element.nom + " : " + formatNombre(element.valeur) + " (" + formatNombre(Math.round(proportion * 1000) / 10) + " %)";
+        let forme;
+        if (proportion > 0.999999) {
+          forme = creerSVG("circle", { cx: 125, cy: 115, r: 88, fill: couleur, tabindex: 0, role: "img", "aria-label": detail });
+        } else {
+          const x1 = 125 + 88 * Math.cos(angle);
+          const y1 = 115 + 88 * Math.sin(angle);
+          const x2 = 125 + 88 * Math.cos(angleSuivant);
+          const y2 = 115 + 88 * Math.sin(angleSuivant);
+          const grandArc = proportion > 0.5 ? 1 : 0;
+          const chemin = "M 125 115 L " + x1 + " " + y1 + " A 88 88 0 " + grandArc + " 1 " + x2 + " " + y2 + " Z";
+          forme = creerSVG("path", { d: chemin, fill: couleur, stroke: "#ffffff", "stroke-width": 2, tabindex: 0, role: "img", "aria-label": detail });
+        }
+        forme.appendChild(creerSVG("title", {}, detail));
+        svg.appendChild(forme);
+        angle = angleSuivant;
+        const item = document.createElement("li");
+        const pastille = document.createElement("span");
+        pastille.className = "pastille";
+        pastille.style.backgroundColor = couleur;
+        pastille.setAttribute("aria-hidden", "true");
+        item.appendChild(pastille);
+        ajouterTexte(item, "span", element.nom);
+        ajouterTexte(item, "span", formatNombre(element.valeur) + " — " + formatNombre(Math.round(proportion * 1000) / 10) + " %");
+        legende.appendChild(item);
+      });
+      conteneur.appendChild(svg);
+    }
+
+    // ÉDITION : validation en français, messages près des champs et confirmation avant suppression.
+    function ouvrirFormulaire(index = null) {
+      if (!etat.edition) return;
+      etat.indexEdition = index;
+      const compte = index === null ? null : etat.donnees.comptes[index];
+      $("formulaire-compte").reset();
+      afficherErreursFormulaire({});
+      $("titre-formulaire").textContent = compte ? "Modifier le compte" : "Ajouter un compte";
+      const valeurs = compte ? {
+        ...compte,
+        dateReleve: dateDuCompte(compte),
+        abonnes: nombreValide(compte.abonnes) ? String(compte.abonnes) : "",
+        publications: nombreValide(compte.publications) ? String(compte.publications) : ""
+      } : {
+        operateur: "", entite: "", ville: "", plateforme: "", compte: "", url: "",
+        abonnes: "", publications: "", dateReleve: etat.donnees.dateReleve || "", statut: ""
+      };
+      CHAMPS.forEach(champ => { $("champ-" + champ).value = valeurs[champ] || ""; });
+      $("formulaire-compte").hidden = false;
+      $("formulaire-compte").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("champ-operateur").focus({ preventScroll: true });
+    }
+    function fermerFormulaire() {
+      etat.indexEdition = null;
+      $("formulaire-compte").hidden = true;
+      $("formulaire-compte").reset();
+      afficherErreursFormulaire({});
+    }
+    function afficherErreursFormulaire(erreurs) {
+      CHAMPS.forEach(champ => {
+        const input = $("champ-" + champ);
+        const message = $("erreur-" + champ);
+        const erreur = erreurs[champ] || "";
+        message.textContent = erreur;
+        if (erreur) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      });
+    }
+    function validerFormulaire() {
+      const valeurs = {};
+      const erreurs = {};
+      CHAMPS.forEach(champ => {
+        const brute = $("champ-" + champ).value.trim();
+        valeurs[champ] = brute;
+        if (CHAMPS_OBLIGATOIRES.includes(champ) && !brute) erreurs[champ] = NOMS_CHAMPS[champ] + " est obligatoire.";
+      });
+      ["abonnes", "publications"].forEach(champ => {
+        const brute = valeurs[champ];
+        if (brute === "") { valeurs[champ] = null; return; }
+        const nombre = Number(brute);
+        if (!Number.isFinite(nombre) || !Number.isInteger(nombre) || nombre < 0) erreurs[champ] = "Saisissez un nombre entier positif ou nul, ou laissez le champ vide.";
+        else valeurs[champ] = nombre;
+      });
+      if (valeurs.url && !urlValide(valeurs.url)) erreurs.url = "Saisissez une URL valide commençant par http:// ou https://.";
+      if (valeurs.dateReleve && !dateValide(valeurs.dateReleve)) erreurs.dateReleve = "Saisissez une date du relevé valide.";
+      ["operateur", "entite", "ville", "plateforme", "compte", "url", "dateReleve", "statut"].forEach(champ => {
+        if (typeof valeurs[champ] === "string") valeurs[champ] = valeurs[champ].trim();
+      });
+      return { valeurs, erreurs };
+    }
+    function enregistrerCompte(evenement) {
+      evenement.preventDefault();
+      const { valeurs, erreurs } = validerFormulaire();
+      afficherErreursFormulaire(erreurs);
+      const premierChamp = CHAMPS.find(champ => erreurs[champ]);
+      if (premierChamp) { $("champ-" + premierChamp).focus(); return; }
+      const index = etat.indexEdition;
+      const modification = index === null ? "Compte ajouté" : "Compte modifié";
+      if (index === null) etat.donnees.comptes.push(valeurs);
+      else etat.donnees.comptes[index] = { ...etat.donnees.comptes[index], ...valeurs };
+      fermerFormulaire();
+      marquerModification();
+      actualiserAffichage(true);
+      annonce(modification + " et indicateurs actualisés. La sauvegarde locale a été tentée.");
+    }
+    function supprimerCompte(index) {
+      const compte = etat.donnees.comptes[index];
+      if (!compte) return;
+      const confirmation = window.confirm("Supprimer définitivement le compte « " + compte.compte + " » ?");
+      if (!confirmation) return;
+      etat.donnees.comptes.splice(index, 1);
+      if (etat.indexEdition === index) fermerFormulaire();
+      marquerModification();
+      actualiserAffichage(true);
+      annonce("Compte supprimé. Les indicateurs et graphiques ont été actualisés.");
+    }
+    function basculerEdition() {
+      etat.edition = !etat.edition;
+      if (!etat.edition) fermerFormulaire();
+      actualiserAffichage(false);
+    }
+    function reinitialiserDonnees() {
+      const premiere = window.confirm("Réinitialiser toutes les données ? Les 54 comptes initiaux seront restaurés et les relevés administrateur effacés.");
+      if (!premiere) return;
+      const seconde = window.confirm("Confirmez-vous une seconde fois la réinitialisation complète ?");
+      if (!seconde) return;
+      const identifiant = etat.donnees.idDocument;
+      const revision = etat.donnees.revision;
+      etat.donnees = copieProfonde(DONNEES_SOURCE);
+      etat.donnees.idDocument = identifiant;
+      etat.donnees.revision = revision;
+      etat.operateurs.clear();
+      etat.plateforme = "Toutes";
+      etat.recherche = "";
+      etat.echelleLog = false;
+      etat.edition = false;
+      etat.indexEdition = null;
+      etat.relevesBrouillon = null;
+      etat.relevesModifies = false;
+      annulerImport();
+      marquerModification();
+      actualiserAffichage(true);
+      annonce("Réinitialisation effectuée : les " + etat.donnees.comptes.length + " comptes initiaux ont été restaurés et les relevés administrateur ont été effacés.");
+    }
+
+    // RELEVÉS ADMINISTRATEUR : tableau de saisie intégré, calculs et sauvegarde locale.
+    const CHAMPS_METRIQUES_ADMIN = ["publications", "impressions", "portee", "reactions", "commentaires", "partages", "abonnes"];
+    const NOMS_METRIQUES_ADMIN = {
+      publications: "Publications",
+      impressions: "Impressions",
+      portee: "Portée",
+      reactions: "Réactions",
+      commentaires: "Commentaires",
+      partages: "Partages",
+      abonnes: "Abonnés",
+      engagement: "Taux d’engagement"
+    };
+
+    function periodeValide(valeur) {
+      return typeof valeur === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(valeur);
+    }
+
+    function formatPeriode(valeur) {
+      if (!periodeValide(valeur)) return "Non affiché";
+      const [annee, mois] = valeur.split("-").map(Number);
+      return new Intl.DateTimeFormat("fr-FR", { month: "short", year: "numeric", timeZone: "UTC" })
+        .format(new Date(Date.UTC(annee, mois - 1, 1)));
+    }
+
+    function genererIdReleve() {
+      return "releve-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function nouveauReleveVide() {
+      const releve = { id: genererIdReleve(), compteUrl: "", compte: "", periode: "", modifieLe: null };
+      CHAMPS_METRIQUES_ADMIN.forEach(champ => { releve[champ] = null; });
+      return releve;
+    }
+
+    function valeurNumeriqueAdmin(valeur) {
+      if (typeof valeur === "number") return nombreValide(valeur) ? valeur : null;
+      if (typeof valeur !== "string" || valeur.trim() === "") return null;
+      const nombre = Number(valeur);
+      return nombreValide(nombre) ? nombre : null;
+    }
+
+    function validerReleveAdmin(releve) {
+      const erreurs = {};
+      const normalise = {
+        id: typeof releve.id === "string" && releve.id ? releve.id : genererIdReleve(),
+        compteUrl: typeof releve.compteUrl === "string" ? releve.compteUrl.trim() : "",
+        compte: typeof releve.compte === "string" ? releve.compte.trim() : "",
+        periode: typeof releve.periode === "string" ? releve.periode : "",
+        modifieLe: typeof releve.modifieLe === "string" ? releve.modifieLe : null
+      };
+      if (!normalise.compteUrl) erreurs.compteUrl = "Choisissez un compte.";
+      else if (!urlValide(normalise.compteUrl)) erreurs.compteUrl = "L’URL du compte est invalide.";
+      if (!normalise.compte) erreurs.compteUrl = "Le nom du compte est obligatoire.";
+      if (!periodeValide(normalise.periode)) erreurs.periode = "Choisissez un mois valide.";
+      CHAMPS_METRIQUES_ADMIN.forEach(champ => {
+        const brut = releve[champ];
+        if (brut === null || brut === undefined || brut === "") {
+          normalise[champ] = null;
+          return;
+        }
+        const nombre = valeurNumeriqueAdmin(brut);
+        if (nombre === null) erreurs[champ] = "Saisissez un nombre entier positif ou nul, ou laissez vide.";
+        else normalise[champ] = nombre;
+      });
+      return { erreurs, releve: normalise };
+    }
+
+    function validerBrouillonAdmin() {
+      const erreurs = {};
+      const releves = [];
+      const clefs = new Set();
+      (etat.relevesBrouillon || []).forEach(releve => {
+        const verification = validerReleveAdmin(releve);
+        const erreurLigne = { champs: verification.erreurs, general: "" };
+        const cle = verification.releve.compteUrl + "|" + verification.releve.periode;
+        if (verification.releve.compteUrl && verification.releve.periode) {
+          if (clefs.has(cle)) erreurLigne.general = "Un relevé existe déjà pour ce compte et ce mois.";
+          clefs.add(cle);
+        }
+        if (Object.keys(erreurLigne.champs).length || erreurLigne.general) erreurs[releve.id] = erreurLigne;
+        releves.push(verification.releve);
+      });
+      return { erreurs, releves, valide: Object.keys(erreurs).length === 0 };
+    }
+
+    function validerRelevesAdminImport(valeur) {
+      if (!Array.isArray(valeur)) return { erreurs: ["La liste des relevés administrateur est invalide."], releves: [] };
+      const erreurs = [];
+      const releves = [];
+      const ids = new Set();
+      const clefs = new Set();
+      if (valeur.length > 100000) erreurs.push("Le nombre de relevés administrateur dépasse la limite de 100 000.");
+      valeur.forEach((brut, index) => {
+        const prefixe = "Relevé " + (index + 1) + " : ";
+        if (!brut || typeof brut !== "object" || Array.isArray(brut)) {
+          erreurs.push(prefixe + "structure invalide.");
+          return;
+        }
+        const candidat = { ...brut, id: typeof brut.id === "string" && brut.id ? brut.id : "releve-import-" + (index + 1) };
+        const verification = validerReleveAdmin(candidat);
+        Object.values(verification.erreurs).forEach(message => erreurs.push(prefixe + message));
+        if (ids.has(candidat.id)) erreurs.push(prefixe + "identifiant de ligne dupliqué.");
+        ids.add(candidat.id);
+        const cle = verification.releve.compteUrl + "|" + verification.releve.periode;
+        if (verification.releve.compteUrl && verification.releve.periode) {
+          if (clefs.has(cle)) erreurs.push(prefixe + "compte et mois déjà présents dans une autre ligne.");
+          clefs.add(cle);
+        }
+        releves.push(verification.releve);
+      });
+      return { erreurs, releves };
+    }
+
+    function calculsReleve(releve) {
+      const reactions = valeurNumeriqueAdmin(releve.reactions);
+      const commentaires = valeurNumeriqueAdmin(releve.commentaires);
+      const partages = valeurNumeriqueAdmin(releve.partages);
+      const interactions = reactions !== null && commentaires !== null && partages !== null
+        ? reactions + commentaires + partages
+        : null;
+      const portee = valeurNumeriqueAdmin(releve.portee);
+      const publications = valeurNumeriqueAdmin(releve.publications);
+      const engagement = interactions !== null && portee !== null && portee > 0 ? interactions / portee * 100 : null;
+      const moyenne = interactions !== null && publications !== null && publications > 0 ? interactions / publications : null;
+      return { interactions, engagement, moyenne };
+    }
+
+    function formatDecimal(valeur) {
+      return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(valeur);
+    }
+
+    function formatCalcul(valeur, pourcentage = false) {
+      if (valeur === null) return "Non calculé";
+      return formatDecimal(valeur) + (pourcentage ? " %" : "");
+    }
+
+    function trouverLigneAdmin(id) {
+      return Array.from(document.querySelectorAll("#corps-releves tr[data-id]"))
+        .find(ligne => ligne.dataset.id === id);
+    }
+
+    function afficherErreursAdmin(resultat) {
+      document.querySelectorAll("#corps-releves [data-erreur-champ], #corps-releves [data-erreur-general]")
+        .forEach(element => { element.textContent = ""; });
+      document.querySelectorAll("#corps-releves [aria-invalid]").forEach(element => element.removeAttribute("aria-invalid"));
+      Object.entries(resultat.erreurs || {}).forEach(([id, erreur]) => {
+        const ligne = trouverLigneAdmin(id);
+        if (!ligne) return;
+        const general = ligne.querySelector("[data-erreur-general]");
+        if (general) general.textContent = erreur.general || "";
+        Object.entries(erreur.champs || {}).forEach(([champ, message]) => {
+          const zone = ligne.querySelector("[data-erreur-champ='" + champ + "']");
+          const input = ligne.querySelector("[data-champ='" + champ + "']");
+          if (zone) zone.textContent = message;
+          if (input) input.setAttribute("aria-invalid", "true");
+        });
+      });
+    }
+
+    function creerChampAdmin(releve, index, champ, type = "number") {
+      const cellule = document.createElement("td");
+      const input = document.createElement("input");
+      input.type = type;
+      input.dataset.champ = champ;
+      input.dataset.index = String(index);
+      input.setAttribute("aria-label", (NOMS_METRIQUES_ADMIN[champ] || "Mois") + ", ligne " + (index + 1));
+      if (type === "number") {
+        input.min = "0";
+        input.step = "1";
+        input.inputMode = "numeric";
+      }
+      const valeur = releve[champ];
+      input.value = valeur === null || valeur === undefined ? "" : String(valeur);
+      cellule.appendChild(input);
+      const erreur = document.createElement("span");
+      erreur.className = "erreur-cellule";
+      erreur.dataset.erreurChamp = champ;
+      cellule.appendChild(erreur);
+      return cellule;
+    }
+
+    function creerSelectCompteAdmin(releve, index) {
+      const cellule = document.createElement("td");
+      cellule.className = "compte-admin";
+      const select = document.createElement("select");
+      select.dataset.champ = "compteUrl";
+      select.dataset.index = String(index);
+      select.setAttribute("aria-label", "Compte, ligne " + (index + 1));
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choisir un compte…";
+      select.appendChild(placeholder);
+      const urls = new Set();
+      etat.donnees.comptes.forEach(compte => {
+        urls.add(compte.url);
+        const option = document.createElement("option");
+        option.value = compte.url;
+        option.dataset.compte = compte.compte;
+        option.textContent = compte.compte + " — " + compte.plateforme + " — " + compte.ville;
+        select.appendChild(option);
+      });
+      if (releve.compteUrl && !urls.has(releve.compteUrl)) {
+        const option = document.createElement("option");
+        option.value = releve.compteUrl;
+        option.dataset.compte = releve.compte;
+        option.textContent = releve.compte + " — compte absent du corpus actuel";
+        select.appendChild(option);
+      }
+      select.value = releve.compteUrl;
+      cellule.appendChild(select);
+      const erreur = document.createElement("span");
+      erreur.className = "erreur-cellule";
+      erreur.dataset.erreurChamp = "compteUrl";
+      cellule.appendChild(erreur);
+      return cellule;
+    }
+
+    function afficherTableauAdmin() {
+      const corps = $("corps-releves");
+      corps.textContent = "";
+      const brouillon = etat.relevesBrouillon || [];
+      brouillon.forEach((releve, index) => {
+        const ligne = document.createElement("tr");
+        ligne.dataset.id = releve.id;
+        ligne.dataset.index = String(index);
+        ligne.appendChild(creerSelectCompteAdmin(releve, index));
+        const periode = creerChampAdmin(releve, index, "periode", "month");
+        periode.className = "periode-admin";
+        ligne.appendChild(periode);
+        CHAMPS_METRIQUES_ADMIN.forEach(champ => ligne.appendChild(creerChampAdmin(releve, index, champ)));
+        const calculs = calculsReleve(releve);
+        [["interactions", formatCalcul(calculs.interactions)], ["engagement", formatCalcul(calculs.engagement, true)], ["moyenne", formatCalcul(calculs.moyenne)]].forEach(([champ, valeur]) => {
+          const cellule = ajouterTexte(ligne, "td", valeur, "calcule");
+          cellule.dataset.calc = champ;
+        });
+        const actions = document.createElement("td");
+        const supprimer = ajouterTexte(actions, "button", "Supprimer", "danger");
+        supprimer.type = "button";
+        supprimer.dataset.action = "supprimer-releve";
+        supprimer.dataset.index = String(index);
+        supprimer.setAttribute("aria-label", "Supprimer la ligne " + (index + 1));
+        const erreur = document.createElement("p");
+        erreur.className = "erreur-cellule";
+        erreur.dataset.erreurGeneral = "true";
+        actions.appendChild(erreur);
+        ligne.appendChild(actions);
+        corps.appendChild(ligne);
+      });
+      $("aucun-releve").hidden = brouillon.length !== 0;
+      $("etat-releves").textContent = etat.relevesModifies
+        ? "Des modifications ne sont pas encore enregistrées. Corrigez les erreurs éventuelles ou cliquez sur « Enregistrer les relevés »."
+        : "Les changements valides sont enregistrés automatiquement dans ce navigateur. Le bouton permet aussi de tout valider et enregistrer.";
+    }
+
+    function mettreAJourCalculesLigne(index) {
+      const releve = etat.relevesBrouillon[index];
+      const ligne = Array.from(document.querySelectorAll("#corps-releves tr[data-index]"))
+        .find(element => Number(element.dataset.index) === index);
+      if (!releve || !ligne) return;
+      const calculs = calculsReleve(releve);
+      const valeurs = { interactions: formatCalcul(calculs.interactions), engagement: formatCalcul(calculs.engagement, true), moyenne: formatCalcul(calculs.moyenne) };
+      Object.entries(valeurs).forEach(([champ, valeur]) => {
+        const cellule = ligne.querySelector("[data-calc='" + champ + "']");
+        if (cellule) cellule.textContent = valeur;
+      });
+    }
+
+    function modifierCelluleAdmin(evenement) {
+      const cible = evenement.target;
+      if (!cible.dataset || !cible.dataset.champ) return;
+      const index = Number(cible.dataset.index);
+      const releve = etat.relevesBrouillon[index];
+      if (!releve) return;
+      const champ = cible.dataset.champ;
+      if (champ === "compteUrl") {
+        releve.compteUrl = cible.value;
+        const compte = etat.donnees.comptes.find(element => element.url === cible.value);
+        releve.compte = compte ? compte.compte : (cible.selectedOptions[0] ? cible.selectedOptions[0].dataset.compte || "" : "");
+      } else if (CHAMPS_METRIQUES_ADMIN.includes(champ)) {
+        releve[champ] = cible.value === "" ? null : cible.value;
+      } else {
+        releve[champ] = cible.value;
+      }
+      etat.relevesModifies = true;
+      mettreAJourCalculesLigne(index);
+      const ligne = trouverLigneAdmin(releve.id);
+      if (ligne) {
+        const erreur = ligne.querySelector("[data-erreur-champ='" + champ + "']");
+        if (erreur) erreur.textContent = "";
+        cible.removeAttribute("aria-invalid");
+      }
+      $("etat-releves").textContent = "Modification en cours : elle sera enregistrée si la ligne et les autres lignes sont valides.";
+      $("confirmation-releves").textContent = "";
+    }
+
+    function ajouterLigneAdmin() {
+      if (!etat.relevesBrouillon) etat.relevesBrouillon = copieProfonde(etat.donnees.relevesAdmin || []);
+      etat.relevesBrouillon.push(nouveauReleveVide());
+      etat.relevesModifies = true;
+      afficherTableauAdmin();
+      const lignes = document.querySelectorAll("#corps-releves tr[data-id]");
+      const derniere = lignes[lignes.length - 1];
+      if (derniere) {
+        const select = derniere.querySelector("select[data-champ='compteUrl']");
+        if (select) select.focus();
+      }
+    }
+
+    function supprimerLigneAdmin(index) {
+      const releve = etat.relevesBrouillon[index];
+      if (!releve) return;
+      if (!window.confirm("Supprimer cette ligne de relevé administrateur ?")) return;
+      etat.relevesBrouillon.splice(index, 1);
+      etat.relevesModifies = true;
+      afficherTableauAdmin();
+      enregistrerRelevesAdmin(true);
+    }
+
+    function enregistrerRelevesAdmin(automatique = false) {
+      const verification = validerBrouillonAdmin();
+      afficherErreursAdmin(verification);
+      if (!verification.valide) {
+        etat.relevesModifies = true;
+        $("etat-releves").textContent = "Des erreurs empêchent l’enregistrement. Les messages sont affichés dans les cellules concernées.";
+        $("confirmation-releves").textContent = "";
+        if (!automatique) annonce("Les relevés administrateur n’ont pas été enregistrés : corrigez les erreurs signalées.", "erreur");
+        return false;
+      }
+      const horodatage = new Date().toISOString();
+      const releves = verification.releves.map(releve => ({ ...releve, modifieLe: horodatage }));
+      etat.donnees.relevesAdmin = copieProfonde(releves);
+      etat.relevesBrouillon = copieProfonde(releves);
+      etat.relevesModifies = false;
+      marquerModification();
+      construireSelecteursAdmin();
+      afficherSyntheseAdmin();
+      dessinerTendanceAdmin();
+      $("etat-releves").textContent = "Tous les relevés sont enregistrés localement. Les analyses sont actualisées.";
+      $("confirmation-releves").textContent = releves.length + " relevé" + (releves.length > 1 ? "s" : "") + " administrateur" + (releves.length > 1 ? "s" : "") + " enregistré" + (releves.length > 1 ? "s" : "") + " à " + new Date().toLocaleTimeString("fr-FR") + ".";
+      if (!automatique) {
+        afficherTableauAdmin();
+        annonce(releves.length + " relevé" + (releves.length > 1 ? "s" : "") + " administrateur enregistré" + (releves.length > 1 ? "s" : "") + " localement. Les tendances ont été actualisées.");
+      }
+      return true;
+    }
+
+    function construireSelecteursAdmin() {
+      const select = $("analyse-compte");
+      const precedent = etat.analyseCompte;
+      select.textContent = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choisir un compte…";
+      select.appendChild(placeholder);
+      const comptes = new Map();
+      etat.donnees.comptes.forEach(compte => comptes.set(compte.url, compte));
+      (etat.donnees.relevesAdmin || []).forEach(releve => {
+        if (!comptes.has(releve.compteUrl)) comptes.set(releve.compteUrl, { url: releve.compteUrl, compte: releve.compte, plateforme: "archive", ville: "" });
+      });
+      comptes.forEach(compte => {
+        const option = document.createElement("option");
+        option.value = compte.url;
+        option.textContent = compte.compte + (compte.plateforme ? " — " + compte.plateforme : "");
+        select.appendChild(option);
+      });
+      if (!comptes.has(precedent)) {
+        const premiersReleves = etat.donnees.relevesAdmin || [];
+        etat.analyseCompte = premiersReleves.length ? premiersReleves[0].compteUrl : "";
+      }
+      select.value = etat.analyseCompte;
+      $("analyse-metrique").value = etat.analyseMetrique;
+    }
+
+    function afficherSyntheseAdmin() {
+      const releves = etat.donnees.relevesAdmin || [];
+      const publications = releves.reduce((somme, releve) => somme + (valeurNumeriqueAdmin(releve.publications) || 0), 0);
+      const periodes = releves.map(releve => releve.periode).filter(periodeValide).sort();
+      $("stat-releves").textContent = formatNombre(releves.length);
+      $("stat-comptes-suivis").textContent = formatNombre(new Set(releves.map(releve => releve.compteUrl)).size);
+      $("stat-publications-admin").textContent = formatNombre(publications);
+      $("stat-derniere-periode").textContent = periodes.length ? formatPeriode(periodes[periodes.length - 1]) : "Non affiché";
+    }
+
+    function valeurTendance(releve, metrique) {
+      if (metrique === "engagement") return calculsReleve(releve).engagement;
+      return valeurNumeriqueAdmin(releve[metrique]);
+    }
+
+    function syntheseAudienceCompte(compteUrl) {
+      const releves = (etat.donnees.relevesAdmin || [])
+        .filter(releve => releve.compteUrl === compteUrl)
+        .sort((a, b) => a.periode.localeCompare(b.periode));
+      const audiences = releves.filter(releve => valeurNumeriqueAdmin(releve.abonnes) !== null)
+        .map(releve => ({ periode: releve.periode, valeur: valeurNumeriqueAdmin(releve.abonnes) }));
+      const engagements = releves.map(releve => ({ periode: releve.periode, valeur: calculsReleve(releve).engagement }))
+        .filter(releve => releve.valeur !== null);
+      const premier = audiences[0] || null;
+      const dernier = audiences[audiences.length - 1] || null;
+      const augmentation = premier && dernier ? dernier.valeur - premier.valeur : null;
+      const pourcentage = premier && dernier && premier.valeur > 0 ? augmentation / premier.valeur * 100 : null;
+      return { releves, audiences, engagements, premier, dernier, augmentation, pourcentage, dernierEngagement: engagements[engagements.length - 1] || null };
+    }
+
+    function mettreAJourResumeCroissance(compteUrl) {
+      const zone = $("resume-croissance");
+      if (!compteUrl) {
+        zone.textContent = "Aucune progression d’audience à afficher sans compte analysé.";
+        return;
+      }
+      const synthese = syntheseAudienceCompte(compteUrl);
+      if (!synthese.premier || !synthese.dernier) {
+        zone.textContent = "Audience administrateur : aucune valeur d’abonnés saisie pour ce compte.";
+        return;
+      }
+      if (synthese.audiences.length < 2) {
+        zone.textContent = "Audience administrateur : " + formatNombre(synthese.premier.valeur) + " abonnés en " + formatPeriode(synthese.premier.periode) + ". Ajoutez un autre relevé pour calculer la progression.";
+        return;
+      }
+      const signe = synthese.augmentation >= 0 ? "+" : "";
+      let texte = "Audience administrateur : " + formatNombre(synthese.premier.valeur) + " (" + formatPeriode(synthese.premier.periode) + ") → " + formatNombre(synthese.dernier.valeur) + " (" + formatPeriode(synthese.dernier.periode) + "), soit " + signe + formatNombre(synthese.augmentation) + " abonnés";
+      texte += synthese.pourcentage === null ? ", pourcentage non calculable avec une audience initiale nulle." : " (" + signe + formatDecimal(synthese.pourcentage) + " %).";
+      if (synthese.dernierEngagement) texte += " Dernier taux d’engagement calculé : " + formatDecimal(synthese.dernierEngagement.valeur) + " % en " + formatPeriode(synthese.dernierEngagement.periode) + ".";
+      zone.textContent = texte;
+    }
+
+    function dessinerTendanceAdmin() {
+      const conteneur = $("graphique-tendance");
+      const metrique = etat.analyseMetrique;
+      const compteUrl = etat.analyseCompte;
+      mettreAJourResumeCroissance(compteUrl);
+      if (!compteUrl) {
+        messageGraphiqueVide(conteneur, "Ajoutez un relevé administrateur ou choisissez un compte à analyser.");
+        return;
+      }
+      const releves = (etat.donnees.relevesAdmin || [])
+        .filter(releve => releve.compteUrl === compteUrl)
+        .sort((a, b) => a.periode.localeCompare(b.periode));
+      if (!releves.length) {
+        messageGraphiqueVide(conteneur, "Aucun relevé administrateur enregistré pour ce compte.");
+        return;
+      }
+      const points = releves.map((releve, index) => ({ releve, index, valeur: valeurTendance(releve, metrique) }));
+      const valeurs = points.filter(point => point.valeur !== null).map(point => point.valeur);
+      if (!valeurs.length) {
+        messageGraphiqueVide(conteneur, "Aucune valeur saisie pour " + NOMS_METRIQUES_ADMIN[metrique].toLocaleLowerCase("fr-FR") + " sur ce compte.");
+        return;
+      }
+      conteneur.textContent = "";
+      const largeur = Math.max(300, Math.floor(conteneur.clientWidth || 640));
+      const hauteur = 280;
+      const gauche = largeur < 480 ? 55 : 72;
+      const droite = 22;
+      const haut = 22;
+      const bas = 58;
+      const largeurTrace = Math.max(80, largeur - gauche - droite);
+      const hauteurTrace = hauteur - haut - bas;
+      const maximum = Math.max(1, ...valeurs);
+      const svg = creerSVG("svg", { width: largeur, height: hauteur, viewBox: "0 0 " + largeur + " " + hauteur, role: "img", "aria-label": "Tendance de " + NOMS_METRIQUES_ADMIN[metrique] });
+      const xPour = index => releves.length === 1 ? gauche + largeurTrace / 2 : gauche + index / (releves.length - 1) * largeurTrace;
+      const yPour = valeur => haut + hauteurTrace - valeur / maximum * hauteurTrace;
+      [0, 0.5, 1].forEach(ratio => {
+        const y = haut + hauteurTrace - ratio * hauteurTrace;
+        svg.appendChild(creerSVG("line", { x1: gauche, y1: y, x2: gauche + largeurTrace, y2: y, stroke: "#e5e7eb", "stroke-dasharray": "3 3" }));
+        const valeur = maximum * ratio;
+        const texte = metrique === "engagement" ? formatDecimal(valeur) + " %" : formatCompact(valeur);
+        svg.appendChild(creerSVG("text", { x: gauche - 7, y: y + 4, "text-anchor": "end", "font-size": 10 }, texte));
+      });
+      const sauts = Math.max(1, Math.ceil(releves.length / 6));
+      releves.forEach((releve, index) => {
+        if (index % sauts !== 0 && index !== releves.length - 1) return;
+        svg.appendChild(creerSVG("text", { x: xPour(index), y: hauteur - 25, "text-anchor": "middle", "font-size": largeur < 480 ? 9 : 10 }, releve.periode));
+      });
+      let segment = [];
+      const tracerSegment = () => {
+        if (segment.length > 1) {
+          svg.appendChild(creerSVG("polyline", { points: segment.map(point => point.x + "," + point.y).join(" "), fill: "none", stroke: "#C2410C", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        }
+        segment = [];
+      };
+      points.forEach(point => {
+        if (point.valeur === null) {
+          tracerSegment();
+          return;
+        }
+        segment.push({ x: xPour(point.index), y: yPour(point.valeur) });
+      });
+      tracerSegment();
+      points.forEach(point => {
+        if (point.valeur === null) return;
+        const x = xPour(point.index);
+        const y = yPour(point.valeur);
+        const texteValeur = metrique === "engagement" ? formatDecimal(point.valeur) + " %" : formatNombre(point.valeur);
+        const detail = formatPeriode(point.releve.periode) + " — " + NOMS_METRIQUES_ADMIN[metrique] + " : " + texteValeur;
+        const cercle = creerSVG("circle", { cx: x, cy: y, r: 5, fill: "#C2410C", stroke: "#ffffff", "stroke-width": 2, tabindex: 0, role: "img", class: "point-tendance", "aria-label": detail, "data-valeur": point.valeur, "data-periode": point.releve.periode });
+        cercle.appendChild(creerSVG("title", {}, detail));
+        svg.appendChild(cercle);
+      });
+      conteneur.appendChild(svg);
+      $("description-tendance").textContent = NOMS_METRIQUES_ADMIN[metrique] + " — " + releves.length + " période" + (releves.length > 1 ? "s" : "") + " pour ce compte. Seules les valeurs saisies sont tracées ; les absences interrompent la courbe et ne valent pas zéro.";
+    }
+
+    function exporterRelevesCSV() {
+      const releves = etat.donnees.relevesAdmin || [];
+      const entetes = ["Compte", "URL du compte", "Mois", "Publications", "Impressions", "Portée", "Réactions", "Commentaires", "Partages", "Abonnés", "Interactions calculées", "Taux d’engagement (%)", "Moyenne interactions / publication"];
+      const lignes = releves.map(releve => {
+        const calculs = calculsReleve(releve);
+        return [releve.compte, releve.compteUrl, releve.periode, ...CHAMPS_METRIQUES_ADMIN.map(champ => releve[champ]), calculs.interactions, calculs.engagement === null ? "" : String(calculs.engagement).replace(".", ","), calculs.moyenne === null ? "" : String(calculs.moyenne).replace(".", ",")];
+      });
+      const csv = "\uFEFF" + [entetes, ...lignes].map(ligne => ligne.map(celluleCSV).join(";")).join("\r\n") + "\r\n";
+      telechargerFichier(csv, "text/csv;charset=utf-8", "releves-administrateur-" + dateFichier() + ".csv");
+      annonce(releves.length + " relevé" + (releves.length > 1 ? "s" : "") + " administrateur exporté" + (releves.length > 1 ? "s" : "") + " en CSV UTF-8.");
+    }
+
+    function associerEvenementsAdmin() {
+      if (etat.adminEvenementsAssocies) return;
+      etat.adminEvenementsAssocies = true;
+      $("ajouter-releve").addEventListener("click", ajouterLigneAdmin);
+      $("enregistrer-releves").addEventListener("click", () => enregistrerRelevesAdmin(false));
+      $("exporter-releves-csv").addEventListener("click", exporterRelevesCSV);
+      $("exporter-powerpoint").addEventListener("click", exporterPowerPoint);
+      $("corps-releves").addEventListener("input", modifierCelluleAdmin);
+      $("corps-releves").addEventListener("change", evenement => {
+        modifierCelluleAdmin(evenement);
+        if (evenement.target.dataset && evenement.target.dataset.champ) enregistrerRelevesAdmin(true);
+      });
+      $("corps-releves").addEventListener("click", evenement => {
+        const bouton = evenement.target.closest("button[data-action='supprimer-releve']");
+        if (bouton) supprimerLigneAdmin(Number(bouton.dataset.index));
+      });
+      $("analyse-compte").addEventListener("change", evenement => {
+        etat.analyseCompte = evenement.target.value;
+        dessinerTendanceAdmin();
+      });
+      $("analyse-metrique").addEventListener("change", evenement => {
+        etat.analyseMetrique = evenement.target.value;
+        dessinerTendanceAdmin();
+      });
+      let minuteur;
+      window.addEventListener("resize", () => {
+        clearTimeout(minuteur);
+        minuteur = setTimeout(dessinerTendanceAdmin, 150);
+      });
+    }
+
+    function actualiserInterfaceAdmin(reinitialiser = false) {
+      if (reinitialiser || etat.relevesBrouillon === null) {
+        etat.relevesBrouillon = copieProfonde(etat.donnees.relevesAdmin || []);
+        etat.relevesModifies = false;
+      }
+      associerEvenementsAdmin();
+      construireSelecteursAdmin();
+      afficherTableauAdmin();
+      afficherSyntheseAdmin();
+      dessinerTendanceAdmin();
+    }
+
+    // EXPORT OFFICE NATIF : archive ZIP sans compression et classeur XLSX Open XML.
+    const TABLE_CRC32 = (() => {
+      const table = new Uint32Array(256);
+      for (let index = 0; index < 256; index += 1) {
+        let valeur = index;
+        for (let bit = 0; bit < 8; bit += 1) valeur = (valeur & 1) ? (valeur >>> 1) ^ 0xEDB88320 : valeur >>> 1;
+        table[index] = valeur >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(donnees) {
+      let crc = 0xFFFFFFFF;
+      for (const octet of donnees) crc = TABLE_CRC32[(crc ^ octet) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function concatenerOctets(tableaux) {
+      const longueur = tableaux.reduce((somme, tableau) => somme + tableau.length, 0);
+      const resultat = new Uint8Array(longueur);
+      let position = 0;
+      tableaux.forEach(tableau => { resultat.set(tableau, position); position += tableau.length; });
+      return resultat;
+    }
+
+    function dateDos(date) {
+      const annee = Math.max(1980, date.getFullYear());
+      return {
+        temps: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+        date: ((annee - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()
+      };
+    }
+
+    function creerZip(fichiers) {
+      const encodeur = new TextEncoder();
+      const maintenant = dateDos(new Date());
+      const partiesLocales = [];
+      const partiesCentrales = [];
+      let positionLocale = 0;
+      fichiers.forEach(fichier => {
+        const nom = encodeur.encode(fichier.nom);
+        const donnees = typeof fichier.contenu === "string" ? encodeur.encode(fichier.contenu) : fichier.contenu;
+        const crc = crc32(donnees);
+        const offset = positionLocale;
+        const local = new Uint8Array(30 + nom.length);
+        const vueLocale = new DataView(local.buffer);
+        vueLocale.setUint32(0, 0x04034B50, true);
+        vueLocale.setUint16(4, 20, true);
+        vueLocale.setUint16(6, 0x0800, true);
+        vueLocale.setUint16(8, 0, true);
+        vueLocale.setUint16(10, maintenant.temps, true);
+        vueLocale.setUint16(12, maintenant.date, true);
+        vueLocale.setUint32(14, crc, true);
+        vueLocale.setUint32(18, donnees.length, true);
+        vueLocale.setUint32(22, donnees.length, true);
+        vueLocale.setUint16(26, nom.length, true);
+        vueLocale.setUint16(28, 0, true);
+        local.set(nom, 30);
+        partiesLocales.push(local, donnees);
+        positionLocale += local.length + donnees.length;
+
+        const central = new Uint8Array(46 + nom.length);
+        const vueCentrale = new DataView(central.buffer);
+        vueCentrale.setUint32(0, 0x02014B50, true);
+        vueCentrale.setUint16(4, 20, true);
+        vueCentrale.setUint16(6, 20, true);
+        vueCentrale.setUint16(8, 0x0800, true);
+        vueCentrale.setUint16(10, 0, true);
+        vueCentrale.setUint16(12, maintenant.temps, true);
+        vueCentrale.setUint16(14, maintenant.date, true);
+        vueCentrale.setUint32(16, crc, true);
+        vueCentrale.setUint32(20, donnees.length, true);
+        vueCentrale.setUint32(24, donnees.length, true);
+        vueCentrale.setUint16(28, nom.length, true);
+        vueCentrale.setUint16(30, 0, true);
+        vueCentrale.setUint16(32, 0, true);
+        vueCentrale.setUint16(34, 0, true);
+        vueCentrale.setUint16(36, 0, true);
+        vueCentrale.setUint32(38, 0, true);
+        vueCentrale.setUint32(42, offset, true);
+        central.set(nom, 46);
+        partiesCentrales.push(central);
+      });
+      const tailleCentrale = partiesCentrales.reduce((somme, partie) => somme + partie.length, 0);
+      const fin = new Uint8Array(22);
+      const vueFin = new DataView(fin.buffer);
+      vueFin.setUint32(0, 0x06054B50, true);
+      vueFin.setUint16(4, 0, true);
+      vueFin.setUint16(6, 0, true);
+      vueFin.setUint16(8, fichiers.length, true);
+      vueFin.setUint16(10, fichiers.length, true);
+      vueFin.setUint32(12, tailleCentrale, true);
+      vueFin.setUint32(16, positionLocale, true);
+      vueFin.setUint16(20, 0, true);
+      return concatenerOctets([...partiesLocales, ...partiesCentrales, fin]);
+    }
+
+    function xmlEchapper(valeur) {
+      return String(valeur).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+    }
+
+    function colonneExcel(index) {
+      let nombre = index + 1;
+      let nom = "";
+      while (nombre > 0) {
+        const reste = (nombre - 1) % 26;
+        nom = String.fromCharCode(65 + reste) + nom;
+        nombre = Math.floor((nombre - 1) / 26);
+      }
+      return nom;
+    }
+
+    function celluleExcel(valeur, ligne, colonne, style = 0) {
+      if (valeur && typeof valeur === "object" && "valeur" in valeur) {
+        style = valeur.style || 0;
+        valeur = valeur.valeur;
+      }
+      if (valeur === null || valeur === undefined || valeur === "") return "";
+      const reference = colonneExcel(colonne) + ligne;
+      const attributStyle = style ? " s=\"" + style + "\"" : "";
+      if (typeof valeur === "number" && Number.isFinite(valeur)) return "<c r=\"" + reference + "\"" + attributStyle + "><v>" + valeur + "</v></c>";
+      const texte = String(valeur);
+      const preservation = /^\s|\s$/.test(texte) ? " xml:space=\"preserve\"" : "";
+      return "<c r=\"" + reference + "\"" + attributStyle + " t=\"inlineStr\"><is><t" + preservation + ">" + xmlEchapper(texte) + "</t></is></c>";
+    }
+
+    function feuilleExcel(lignes, largeurs = []) {
+      const nombreColonnes = Math.max(1, ...lignes.map(ligne => ligne.length));
+      const derniereCellule = colonneExcel(nombreColonnes - 1) + Math.max(1, lignes.length);
+      const colonnes = largeurs.length ? "<cols>" + largeurs.map((largeur, index) => "<col min=\"" + (index + 1) + "\" max=\"" + (index + 1) + "\" width=\"" + largeur + "\" customWidth=\"1\"/>").join("") + "</cols>" : "";
+      const rangees = lignes.map((ligne, indexLine) => "<row r=\"" + (indexLine + 1) + "\">" + ligne.map((valeur, indexCol) => celluleExcel(valeur, indexLine + 1, indexCol, indexLine === 0 ? 1 : 0)).join("") + "</row>").join("");
+      return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        + "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+        + "<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>"
+        + colonnes + "<sheetData>" + rangees + "</sheetData>"
+        + (lignes.length > 1 ? "<autoFilter ref=\"A1:" + derniereCellule + "\"/>" : "")
+        + "<pageMargins left=\"0.25\" right=\"0.25\" top=\"0.5\" bottom=\"0.5\" header=\"0.2\" footer=\"0.2\"/></worksheet>";
+    }
+
+    function stylesExcel() {
+      return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        + "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+        + "<fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Arial\"/></font><font><b/><sz val=\"11\"/><color rgb=\"FFFFFFFF\"/><name val=\"Arial\"/></font></fonts>"
+        + "<fills count=\"3\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF1F4E78\"/><bgColor indexed=\"64\"/></patternFill></fill></fills>"
+        + "<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"
+        + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
+        + "<cellXfs count=\"4\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+        + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/></xf>"
+        + "<xf numFmtId=\"3\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>"
+        + "<xf numFmtId=\"10\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/></cellXfs>"
+        + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles></styleSheet>";
+    }
+
+    function entierExcel(valeur) {
+      return { valeur, style: 2 };
+    }
+
+    function pourcentageExcel(valeur) {
+      return valeur === null || valeur === undefined ? null : { valeur: valeur / 100, style: 3 };
+    }
+
+    function lignesSyntheseExcel() {
+      const lignes = [[
+        "Compte", "Opérateur", "Plateforme", "Première période", "Première audience", "Dernière période",
+        "Dernière audience", "Augmentation abonnés", "Augmentation (%)", "Dernier taux d’engagement"
+      ]];
+      const urls = Array.from(new Set((etat.donnees.relevesAdmin || []).map(releve => releve.compteUrl)));
+      urls.forEach(url => {
+        const synthese = syntheseAudienceCompte(url);
+        const releve = synthese.releves[0];
+        const compte = etat.donnees.comptes.find(element => element.url === url);
+        lignes.push([
+          releve ? releve.compte : "", compte ? compte.operateur : "", compte ? compte.plateforme : "",
+          synthese.premier ? synthese.premier.periode : "", synthese.premier ? entierExcel(synthese.premier.valeur) : null,
+          synthese.dernier ? synthese.dernier.periode : "", synthese.dernier ? entierExcel(synthese.dernier.valeur) : null,
+          synthese.audiences.length > 1 && synthese.augmentation !== null ? entierExcel(synthese.augmentation) : null,
+          pourcentageExcel(synthese.audiences.length > 1 ? synthese.pourcentage : null),
+          synthese.dernierEngagement ? pourcentageExcel(synthese.dernierEngagement.valeur) : null
+        ]);
+      });
+      return lignes;
+    }
+
+    function lignesConsolideesExcel() {
+      const lignes = [[
+        "Opérateur", "Entité", "Ville", "Plateforme", "Compte", "URL", "Mois", "Publications", "Impressions",
+        "Portée", "Réactions", "Commentaires", "Partages", "Abonnés administrateur", "Interactions",
+        "Taux d’engagement", "Moyenne interactions / publication"
+      ]];
+      const releves = (etat.donnees.relevesAdmin || []).slice().sort((a, b) => (a.compte + a.periode).localeCompare(b.compte + b.periode, "fr"));
+      releves.forEach(releve => {
+        const compte = etat.donnees.comptes.find(element => element.url === releve.compteUrl);
+        const calculs = calculsReleve(releve);
+        lignes.push([
+          compte ? compte.operateur : "", compte ? compte.entite : "", compte ? compte.ville : "", compte ? compte.plateforme : "",
+          releve.compte, releve.compteUrl, releve.periode,
+          ...CHAMPS_METRIQUES_ADMIN.map(champ => releve[champ] === null ? null : entierExcel(releve[champ])),
+          calculs.interactions === null ? null : entierExcel(calculs.interactions), pourcentageExcel(calculs.engagement), calculs.moyenne
+        ]);
+      });
+      return lignes;
+    }
+
+    function lignesComptesExcel() {
+      const lignes = [["Opérateur", "Entité", "Ville", "Plateforme", "Compte", "URL", "Audience publique", "Publications cumulées", "Date du relevé", "Statut"]];
+      etat.donnees.comptes.forEach(compte => lignes.push([
+        compte.operateur, compte.entite, compte.ville, compte.plateforme, compte.compte, compte.url,
+        nombreValide(compte.abonnes) ? entierExcel(compte.abonnes) : null,
+        nombreValide(compte.publications) ? entierExcel(compte.publications) : null,
+        dateDuCompte(compte), compte.statut
+      ]));
+      return lignes;
+    }
+
+    function creerClasseurXLSX() {
+      const feuilles = [
+        { nom: "Synthèse audience", lignes: lignesSyntheseExcel(), largeurs: [32, 26, 16, 16, 18, 16, 18, 20, 18, 22] },
+        { nom: "Données consolidées", lignes: lignesConsolideesExcel(), largeurs: [24, 38, 18, 16, 32, 45, 12, 14, 14, 14, 14, 16, 14, 20, 14, 18, 24] },
+        { nom: "Comptes", lignes: lignesComptesExcel(), largeurs: [26, 42, 20, 16, 34, 48, 18, 20, 16, 55] }
+      ];
+      const types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
+        + "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/>"
+        + "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>"
+        + feuilles.map((feuille, index) => "<Override PartName=\"/xl/worksheets/sheet" + (index + 1) + ".xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>").join("")
+        + "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>"
+        + "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/></Types>";
+      const racineRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+        + "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>"
+        + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>"
+        + "<Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\"/></Relationships>";
+      const workbook = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><bookViews><workbookView/></bookViews><sheets>"
+        + feuilles.map((feuille, index) => "<sheet name=\"" + xmlEchapper(feuille.nom) + "\" sheetId=\"" + (index + 1) + "\" r:id=\"rId" + (index + 1) + "\"/>").join("") + "</sheets></workbook>";
+      const workbookRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+        + feuilles.map((feuille, index) => "<Relationship Id=\"rId" + (index + 1) + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet" + (index + 1) + ".xml\"/>").join("")
+        + "<Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>";
+      const horodatage = new Date().toISOString();
+      const core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>Données consolidées — comptes publics français au Maroc</dc:title><dc:creator>Application autonome</dc:creator><dcterms:created xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:modified></cp:coreProperties>";
+      const app = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>Application autonome hors ligne</Application></Properties>";
+      const fichiers = [
+        { nom: "[Content_Types].xml", contenu: types }, { nom: "_rels/.rels", contenu: racineRels },
+        { nom: "xl/workbook.xml", contenu: workbook }, { nom: "xl/_rels/workbook.xml.rels", contenu: workbookRels },
+        { nom: "xl/styles.xml", contenu: stylesExcel() }, { nom: "docProps/core.xml", contenu: core }, { nom: "docProps/app.xml", contenu: app }
+      ];
+      feuilles.forEach((feuille, index) => fichiers.push({ nom: "xl/worksheets/sheet" + (index + 1) + ".xml", contenu: feuilleExcel(feuille.lignes, feuille.largeurs) }));
+      return creerZip(fichiers);
+    }
+
+    function exporterExcelConsolide() {
+      try {
+        const classeur = creerClasseurXLSX();
+        telechargerFichier(classeur, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "corpus-consolide-" + dateFichier() + ".xlsx");
+        annonce("Classeur Excel consolidé téléchargé : synthèse d’audience, données consolidées et " + etat.donnees.comptes.length + " comptes.");
+      } catch (erreur) {
+        annonce("Le classeur Excel n’a pas pu être créé : " + erreur.message, "erreur");
+      }
+    }
+
+    // EXPORT POWERPOINT NATIF : graphiques SVG convertis en PNG puis slide Open XML.
+    function svgTendanceExport(releves, metrique, titre) {
+      const largeur = 640;
+      const hauteur = 320;
+      const gauche = 68;
+      const droite = 20;
+      const haut = 52;
+      const bas = 48;
+      const largeurTrace = largeur - gauche - droite;
+      const hauteurTrace = hauteur - haut - bas;
+      const points = releves.map((releve, index) => ({ releve, index, valeur: valeurTendance(releve, metrique) }));
+      const valeurs = points.filter(point => point.valeur !== null).map(point => point.valeur);
+      const maximum = Math.max(1, ...valeurs);
+      const xPour = index => releves.length <= 1 ? gauche + largeurTrace / 2 : gauche + index / (releves.length - 1) * largeurTrace;
+      const yPour = valeur => haut + hauteurTrace - valeur / maximum * hauteurTrace;
+      const parties = [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"320\" viewBox=\"0 0 640 320\">",
+        "<rect width=\"640\" height=\"320\" fill=\"#FFFFFF\"/>",
+        "<text x=\"20\" y=\"28\" font-family=\"Arial, sans-serif\" font-size=\"18\" font-weight=\"700\" fill=\"#1F2937\">" + xmlEchapper(titre) + "</text>"
+      ];
+      if (!valeurs.length) {
+        parties.push("<text x=\"320\" y=\"170\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"16\" fill=\"#4B5563\">Données non disponibles</text>", "</svg>");
+        return parties.join("");
+      }
+      [0, 0.5, 1].forEach(ratio => {
+        const y = haut + hauteurTrace - ratio * hauteurTrace;
+        const valeur = maximum * ratio;
+        const etiquette = metrique === "engagement" ? formatDecimal(valeur) + " %" : formatCompact(valeur);
+        parties.push("<line x1=\"" + gauche + "\" y1=\"" + y + "\" x2=\"" + (largeur - droite) + "\" y2=\"" + y + "\" stroke=\"#E5E7EB\" stroke-dasharray=\"4 4\"/>");
+        parties.push("<text x=\"" + (gauche - 8) + "\" y=\"" + (y + 4) + "\" text-anchor=\"end\" font-family=\"Arial, sans-serif\" font-size=\"11\" fill=\"#4B5563\">" + xmlEchapper(etiquette) + "</text>");
+      });
+      const saut = Math.max(1, Math.ceil(releves.length / 6));
+      releves.forEach((releve, index) => {
+        if (index % saut !== 0 && index !== releves.length - 1) return;
+        parties.push("<text x=\"" + xPour(index) + "\" y=\"" + (hauteur - 18) + "\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"11\" fill=\"#4B5563\">" + xmlEchapper(releve.periode) + "</text>");
+      });
+      let segment = [];
+      const tracer = () => {
+        if (segment.length > 1) parties.push("<polyline points=\"" + segment.map(point => point.x + "," + point.y).join(" ") + "\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>");
+        segment = [];
+      };
+      points.forEach(point => {
+        if (point.valeur === null) { tracer(); return; }
+        segment.push({ x: xPour(point.index), y: yPour(point.valeur) });
+      });
+      tracer();
+      points.forEach(point => {
+        if (point.valeur === null) return;
+        const texte = metrique === "engagement" ? formatDecimal(point.valeur) + " %" : formatNombre(point.valeur);
+        parties.push("<circle cx=\"" + xPour(point.index) + "\" cy=\"" + yPour(point.valeur) + "\" r=\"6\" fill=\"#C2410C\" stroke=\"#FFFFFF\" stroke-width=\"2\"><title>" + xmlEchapper(formatPeriode(point.releve.periode) + " — " + texte) + "</title></circle>");
+      });
+      parties.push("</svg>");
+      return parties.join("");
+    }
+
+    async function svgVersPng(svg) {
+      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+      try {
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("Le graphique SVG n’a pas pu être converti en image."));
+          image.src = url;
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = 1280;
+        canvas.height = 640;
+        const contexte = canvas.getContext("2d");
+        contexte.fillStyle = "#FFFFFF";
+        contexte.fillRect(0, 0, canvas.width, canvas.height);
+        contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("Le navigateur n’a pas pu produire l’image PNG.");
+        return new Uint8Array(await blob.arrayBuffer());
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function groupeFormesPPTX() {
+      return "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr>";
+    }
+
+    function formeTextePPTX(id, nom, x, y, cx, cy, texte, taille = 1800, gras = false, couleur = "1F2937") {
+      const paragraphes = String(texte).split("\n").map(ligne => "<a:p><a:r><a:rPr lang=\"fr-FR\" sz=\"" + taille + "\"" + (gras ? " b=\"1\"" : "") + "><a:solidFill><a:srgbClr val=\"" + couleur + "\"/></a:solidFill></a:rPr><a:t>" + xmlEchapper(ligne) + "</a:t></a:r><a:endParaRPr lang=\"fr-FR\" sz=\"" + taille + "\"/></a:p>").join("");
+      return "<p:sp><p:nvSpPr><p:cNvPr id=\"" + id + "\" name=\"" + xmlEchapper(nom) + "\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr>"
+        + "<p:spPr><a:xfrm><a:off x=\"" + x + "\" y=\"" + y + "\"/><a:ext cx=\"" + cx + "\" cy=\"" + cy + "\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>"
+        + "<p:txBody><a:bodyPr wrap=\"square\"/><a:lstStyle/>" + paragraphes + "</p:txBody></p:sp>";
+    }
+
+    function imagePPTX(id, nom, relation, x, y, cx, cy) {
+      return "<p:pic><p:nvPicPr><p:cNvPr id=\"" + id + "\" name=\"" + xmlEchapper(nom) + "\"/><p:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>"
+        + "<p:blipFill><a:blip r:embed=\"" + relation + "\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>"
+        + "<p:spPr><a:xfrm><a:off x=\"" + x + "\" y=\"" + y + "\"/><a:ext cx=\"" + cx + "\" cy=\"" + cy + "\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr></p:pic>";
+    }
+
+    function themePPTX() {
+      return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Application autonome\"><a:themeElements>"
+        + "<a:clrScheme name=\"Personnalise\"><a:dk1><a:srgbClr val=\"1F2937\"/></a:dk1><a:lt1><a:srgbClr val=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"374151\"/></a:dk2><a:lt2><a:srgbClr val=\"F3F4F6\"/></a:lt2><a:accent1><a:srgbClr val=\"C2410C\"/></a:accent1><a:accent2><a:srgbClr val=\"1877F2\"/></a:accent2><a:accent3><a:srgbClr val=\"C13584\"/></a:accent3><a:accent4><a:srgbClr val=\"0A66C2\"/></a:accent4><a:accent5><a:srgbClr val=\"166534\"/></a:accent5><a:accent6><a:srgbClr val=\"6B7280\"/></a:accent6><a:hlink><a:srgbClr val=\"1D4ED8\"/></a:hlink><a:folHlink><a:srgbClr val=\"1E3A8A\"/></a:folHlink></a:clrScheme>"
+        + "<a:fontScheme name=\"Arial\"><a:majorFont><a:latin typeface=\"Arial\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:majorFont><a:minorFont><a:latin typeface=\"Arial\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:minorFont></a:fontScheme>"
+        + "<a:fmtScheme name=\"Personnalise\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:fillStyleLst>"
+        + "<a:lnStyleLst><a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln></a:lnStyleLst>"
+        + "<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>"
+        + "<a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>"
+        + "</a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>";
+    }
+
+    function creerPresentationPPTX(imageEngagement, imageAudience, compte, synthese) {
+      const nomCompte = compte ? compte.compte : (synthese.releves[0] ? synthese.releves[0].compte : "Compte analysé");
+      const periodes = synthese.releves.map(releve => releve.periode).sort();
+      const sousTitre = nomCompte + (periodes.length ? " — " + periodes[0] + " à " + periodes[periodes.length - 1] : "");
+      let resume = "Historique d’audience insuffisant pour calculer une progression.";
+      if (synthese.premier && synthese.dernier) {
+        resume = "Audience : " + formatNombre(synthese.premier.valeur) + " (" + formatPeriode(synthese.premier.periode) + ") → " + formatNombre(synthese.dernier.valeur) + " (" + formatPeriode(synthese.dernier.periode) + ")";
+        if (synthese.audiences.length > 1) {
+          const signe = synthese.augmentation >= 0 ? "+" : "";
+          resume += "\nProgression : " + signe + formatNombre(synthese.augmentation) + " abonnés";
+          resume += synthese.pourcentage === null ? " ; pourcentage non calculable." : " (" + signe + formatDecimal(synthese.pourcentage) + " %).";
+        }
+      }
+      if (synthese.dernierEngagement) resume += "\nDernier taux d’engagement : " + formatDecimal(synthese.dernierEngagement.valeur) + " % (" + formatPeriode(synthese.dernierEngagement.periode) + ").";
+      const formes = groupeFormesPPTX()
+        + formeTextePPTX(2, "Titre", 457200, 220000, 11277600, 520000, "Tendances de l’audience et de l’engagement", 2600, true)
+        + formeTextePPTX(3, "Compte", 457200, 780000, 11277600, 420000, sousTitre, 1500, false, "4B5563")
+        + imagePPTX(4, "Courbe des taux d’engagement", "rId2", 457200, 1350000, 5486400, 2750000)
+        + imagePPTX(5, "Courbe de l’audience administrateur", "rId3", 6248400, 1350000, 5486400, 2750000)
+        + formeTextePPTX(6, "Synthèse", 457200, 4300000, 5486400, 1450000, resume, 1500, false)
+        + formeTextePPTX(7, "Méthodologie", 6248400, 4300000, 5486400, 1450000, "Source : relevés administrateur saisis dans index.html.\nLes valeurs absentes ne sont pas remplacées par zéro.\nExport local généré le " + new Date().toLocaleString("fr-FR") + ".", 1200, false, "4B5563");
+      const slide = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><p:sld xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:spTree>" + formes + "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>";
+      const presentation = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><p:presentation xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id=\"256\" r:id=\"rId2\"/></p:sldIdLst><p:sldSz cx=\"12192000\" cy=\"6858000\" type=\"wide\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>";
+      const master = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:spTree>" + groupeFormesPPTX() + "</p:spTree></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>";
+      const layout = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"blank\" preserve=\"1\"><p:cSld name=\"Vide\"><p:spTree>" + groupeFormesPPTX() + "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>";
+      const types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Default Extension=\"png\" ContentType=\"image/png\"/>"
+        + "<Override PartName=\"/ppt/presentation.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml\"/><Override PartName=\"/ppt/slides/slide1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slide+xml\"/><Override PartName=\"/ppt/slideMasters/slideMaster1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml\"/><Override PartName=\"/ppt/slideLayouts/slideLayout1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml\"/><Override PartName=\"/ppt/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/></Types>";
+      const relation = (id, type, target) => "<Relationship Id=\"" + id + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/" + type + "\" Target=\"" + target + "\"/>";
+      const relationsRacine = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "officeDocument", "ppt/presentation.xml") + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>" + relation("rId3", "extended-properties", "docProps/app.xml") + "</Relationships>";
+      const relationsPresentation = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "slideMaster", "slideMasters/slideMaster1.xml") + relation("rId2", "slide", "slides/slide1.xml") + relation("rId3", "theme", "theme/theme1.xml") + "</Relationships>";
+      const relationsMaster = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "slideLayout", "../slideLayouts/slideLayout1.xml") + relation("rId2", "theme", "../theme/theme1.xml") + "</Relationships>";
+      const relationsLayout = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "slideMaster", "../slideMasters/slideMaster1.xml") + "</Relationships>";
+      const relationsSlide = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "slideLayout", "../slideLayouts/slideLayout1.xml") + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"../media/image1.png\"/><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"../media/image2.png\"/></Relationships>";
+      const horodatage = new Date().toISOString();
+      const core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>Tendances audience et engagement — " + xmlEchapper(nomCompte) + "</dc:title><dc:creator>Application autonome</dc:creator><dcterms:created xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:modified></cp:coreProperties>";
+      const app = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>Application autonome hors ligne</Application><Slides>1</Slides></Properties>";
+      return creerZip([
+        { nom: "[Content_Types].xml", contenu: types }, { nom: "_rels/.rels", contenu: relationsRacine },
+        { nom: "ppt/presentation.xml", contenu: presentation }, { nom: "ppt/_rels/presentation.xml.rels", contenu: relationsPresentation },
+        { nom: "ppt/slides/slide1.xml", contenu: slide }, { nom: "ppt/slides/_rels/slide1.xml.rels", contenu: relationsSlide },
+        { nom: "ppt/slideMasters/slideMaster1.xml", contenu: master }, { nom: "ppt/slideMasters/_rels/slideMaster1.xml.rels", contenu: relationsMaster },
+        { nom: "ppt/slideLayouts/slideLayout1.xml", contenu: layout }, { nom: "ppt/slideLayouts/_rels/slideLayout1.xml.rels", contenu: relationsLayout },
+        { nom: "ppt/theme/theme1.xml", contenu: themePPTX() }, { nom: "ppt/media/image1.png", contenu: imageEngagement },
+        { nom: "ppt/media/image2.png", contenu: imageAudience }, { nom: "docProps/core.xml", contenu: core }, { nom: "docProps/app.xml", contenu: app }
+      ]);
+    }
+
+    async function exporterPowerPoint() {
+      const bouton = $("exporter-powerpoint");
+      const compteUrl = etat.analyseCompte;
+      const synthese = syntheseAudienceCompte(compteUrl);
+      if (!compteUrl || !synthese.releves.length) {
+        annonce("Ajoutez au moins un relevé administrateur et choisissez un compte avant d’exporter la slide PowerPoint.", "erreur");
+        return;
+      }
+      bouton.disabled = true;
+      const ancienTexte = bouton.textContent;
+      bouton.textContent = "Création de la slide PowerPoint…";
+      try {
+        const compte = etat.donnees.comptes.find(element => element.url === compteUrl);
+        const svgEngagement = svgTendanceExport(synthese.releves, "engagement", "Taux d’engagement (%)");
+        const svgAudience = svgTendanceExport(synthese.releves, "abonnes", "Audience administrateur (abonnés)");
+        const [imageEngagement, imageAudience] = await Promise.all([svgVersPng(svgEngagement), svgVersPng(svgAudience)]);
+        const presentation = creerPresentationPPTX(imageEngagement, imageAudience, compte, synthese);
+        const nomFichier = "tendances-" + (compte ? compte.compte : synthese.releves[0].compte).replace(/[^a-z0-9_-]+/gi, "-") + "-" + dateFichier() + ".pptx";
+        telechargerFichier(presentation, "application/vnd.openxmlformats-officedocument.presentationml.presentation", nomFichier);
+        annonce("Slide PowerPoint téléchargée avec les tendances d’engagement et d’audience pour « " + (compte ? compte.compte : synthese.releves[0].compte) + " ».");
+      } catch (erreur) {
+        annonce("La slide PowerPoint n’a pas pu être créée : " + erreur.message, "erreur");
+      } finally {
+        bouton.disabled = false;
+        bouton.textContent = ancienTexte;
+      }
+    }
+
+    // IMPORT ET EXPORT : aucun remplacement ne survient sans validation et aperçu préalable.
+    function telechargerFichier(contenu, type, nom) {
+      const blob = new Blob([contenu], { type });
+      const url = URL.createObjectURL(blob);
+      const lien = document.createElement("a");
+      lien.href = url;
+      lien.download = nom;
+      document.body.appendChild(lien);
+      lien.click();
+      lien.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function dateFichier() { return new Date().toISOString().slice(0, 10); }
+    function exporterJSON() {
+      const contenu = {
+        application: "Corpus des comptes publics français au Maroc",
+        version: 1,
+        exporteLe: new Date().toISOString(),
+        donnees: etat.donnees
+      };
+      telechargerFichier(JSON.stringify(contenu, null, 2), "application/json;charset=utf-8", "comptes-publics-maroc-" + dateFichier() + ".json");
+      annonce("Sauvegarde JSON exportée avec " + etat.donnees.comptes.length + " comptes et " + (etat.donnees.relevesAdmin || []).length + " relevés administrateur.");
+    }
+    function celluleCSV(valeur) {
+      let texte = valeur === null || valeur === undefined ? "" : String(valeur);
+      if (/^[=+\-@]/.test(texte)) texte = "'" + texte;
+      return "\"" + texte.replace(/"/g, "\"\"") + "\"";
+    }
+    function exporterCSV() {
+      const entetes = ["Opérateur", "Entité", "Ville", "Plateforme", "Compte", "URL", "Audience", "Publications cumulées", "Date du relevé", "Statut"];
+      const lignes = etat.donnees.comptes.map(compte => [
+        compte.operateur, compte.entite, compte.ville, compte.plateforme, compte.compte, compte.url,
+        nombreValide(compte.abonnes) ? compte.abonnes : "",
+        nombreValide(compte.publications) ? compte.publications : "",
+        dateDuCompte(compte), compte.statut
+      ]);
+      const csv = "\uFEFF" + [entetes, ...lignes].map(ligne => ligne.map(celluleCSV).join(";")).join("\r\n") + "\r\n";
+      telechargerFichier(csv, "text/csv;charset=utf-8", "comptes-publics-maroc-" + dateFichier() + ".csv");
+      annonce("Export CSV UTF-8 avec séparateur point-virgule téléchargé pour Excel français.");
+    }
+    function genererIdentifiant() { return "copie-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10); }
+    function jsonPourHTML(valeur) {
+      return JSON.stringify(valeur, null, 2)
+        .replace(/&/g, "\\u0026")
+        .replace(/</g, "\\u003c")
+        .replace(/>/g, "\\u003e")
+        .replace(/\u2028/g, "\\u2028")
+        .replace(/\u2029/g, "\\u2029");
+    }
+    function exporterCopieHTML() {
+      const marqueurDebut = "<!-- DEBUT_DONNEES -->";
+      const marqueurFin = "<!-- FIN_DONNEES -->";
+      const debut = SOURCE_HTML_INITIALE.indexOf(marqueurDebut);
+      const fin = SOURCE_HTML_INITIALE.indexOf(marqueurFin);
+      if (debut < 0 || fin < 0 || fin <= debut) {
+        annonce("La copie HTML est impossible : les repères de données sont introuvables.", "erreur");
+        return;
+      }
+      const copie = copieProfonde(etat.donnees);
+      copie.idDocument = genererIdentifiant();
+      copie.modifieLe = new Date().toISOString();
+      const bloc = marqueurDebut + "\n  <script id=\"donnees-initiales\" type=\"application/json\">\n" + jsonPourHTML(copie) + "\n  <\/script>\n  " + marqueurFin;
+      const source = SOURCE_HTML_INITIALE.slice(0, debut) + bloc + SOURCE_HTML_INITIALE.slice(fin + marqueurFin.length);
+      telechargerFichier(source, "text/html;charset=utf-8", "index.html");
+      annonce("Copie HTML à jour téléchargée avec " + copie.comptes.length + " comptes et " + (copie.relevesAdmin || []).length + " relevés administrateur. Transférez ce seul fichier sur l’autre appareil.");
+    }
+
+    function validerDonneesImport(entree, base) {
+      const erreurs = [];
+      let brut = entree && entree.donnees ? entree.donnees : entree;
+      if (Array.isArray(brut)) brut = { comptes: brut };
+      if (!brut || typeof brut !== "object" || !Array.isArray(brut.comptes)) return { erreurs: ["Le fichier doit contenir un tableau « comptes »."], donnees: null };
+      if (brut.comptes.length > 10000) erreurs.push("Le nombre de comptes dépasse la limite de 10 000.");
+      const dateReleve = brut.dateReleve === undefined ? base.dateReleve : brut.dateReleve;
+      if (!dateValide(dateReleve)) erreurs.push("La date de référence globale est absente ou invalide.");
+      const comptes = brut.comptes.map((compte, index) => {
+        const prefixe = "Compte " + (index + 1) + " : ";
+        if (!compte || typeof compte !== "object" || Array.isArray(compte)) {
+          erreurs.push(prefixe + "structure invalide.");
+          return null;
+        }
+        const normalise = {};
+        ["operateur", "entite", "ville", "plateforme", "compte", "url", "statut"].forEach(champ => {
+          if (typeof compte[champ] !== "string" || !compte[champ].trim()) {
+            erreurs.push(prefixe + NOMS_CHAMPS[champ].toLocaleLowerCase("fr-FR") + " est obligatoire.");
+            normalise[champ] = "";
+          } else {
+            normalise[champ] = compte[champ].trim();
+          }
+        });
+        if (normalise.url && !urlValide(normalise.url)) erreurs.push(prefixe + "URL invalide.");
+        ["abonnes", "publications"].forEach(champ => {
+          const valeur = compte[champ];
+          if (valeur === null || valeur === undefined || valeur === "") normalise[champ] = null;
+          else if (nombreValide(valeur)) normalise[champ] = valeur;
+          else {
+            erreurs.push(prefixe + NOMS_CHAMPS[champ].toLocaleLowerCase("fr-FR") + " doit être un nombre entier positif ou nul, ou vide.");
+            normalise[champ] = null;
+          }
+        });
+        const date = compte.dateReleve === undefined || compte.dateReleve === null || compte.dateReleve === "" ? null : compte.dateReleve;
+        if (date !== null && !dateValide(date)) erreurs.push(prefixe + "date du relevé invalide.");
+        normalise.dateReleve = date;
+        return normalise;
+      }).filter(Boolean);
+      const antennes = brut.antennes === undefined ? base.antennes : brut.antennes;
+      const consulats = brut.consulats === undefined ? base.consulats : brut.consulats;
+      if (!Array.isArray(antennes) || antennes.some(valeur => typeof valeur !== "string")) erreurs.push("La liste des antennes est invalide.");
+      if (!Array.isArray(consulats) || consulats.some(valeur => typeof valeur !== "string")) erreurs.push("La liste des consulats est invalide.");
+      const sourceReleves = brut.relevesAdmin === undefined ? (base.relevesAdmin || []) : brut.relevesAdmin;
+      const verificationReleves = validerRelevesAdminImport(sourceReleves);
+      erreurs.push(...verificationReleves.erreurs);
+      return {
+        erreurs,
+        donnees: erreurs.length === 0 ? {
+          idDocument: base.idDocument,
+          revision: Number.isInteger(brut.revision) ? brut.revision : base.revision,
+          modifieLe: typeof brut.modifieLe === "string" ? brut.modifieLe : null,
+          dateReleve,
+          antennes: copieProfonde(antennes),
+          consulats: copieProfonde(consulats),
+          comptes,
+          relevesAdmin: copieProfonde(verificationReleves.releves)
+        } : null
+      };
+    }
+    function analyserCSV(texte) {
+      const source = texte.replace(/^\uFEFF/, "");
+      const premièreLigne = source.split(/\r?\n/, 1)[0];
+      const separateur = (premièreLigne.split(";").length >= premièreLigne.split(",").length) ? ";" : ",";
+      const lignes = [];
+      let ligne = [];
+      let champ = "";
+      let entreGuillemets = false;
+      for (let index = 0; index < source.length; index += 1) {
+        const caractere = source[index];
+        if (entreGuillemets) {
+          if (caractere === "\"" && source[index + 1] === "\"") { champ += "\""; index += 1; }
+          else if (caractere === "\"") entreGuillemets = false;
+          else champ += caractere;
+        } else if (caractere === "\"" && champ === "") {
+          entreGuillemets = true;
+        } else if (caractere === separateur) {
+          ligne.push(champ);
+          champ = "";
+        } else if (caractere === "\n" || caractere === "\r") {
+          if (caractere === "\r" && source[index + 1] === "\n") index += 1;
+          ligne.push(champ);
+          lignes.push(ligne);
+          ligne = [];
+          champ = "";
+        } else {
+          champ += caractere;
+        }
+      }
+      if (entreGuillemets) throw new Error("Un champ CSV contient des guillemets non fermés.");
+      if (champ || ligne.length) { ligne.push(champ); lignes.push(ligne); }
+      return lignes.filter(colonnes => colonnes.some(valeur => valeur.trim() !== ""));
+    }
+    function convertirCSVEnDonnees(texte) {
+      const lignes = analyserCSV(texte);
+      if (lignes.length < 2) throw new Error("Le CSV ne contient aucun compte.");
+      if (lignes[0][0] && lignes[0][0].startsWith("sep=")) lignes.shift();
+      const entetes = lignes.shift().map(valeur => normaliserRecherche(valeur).replace(/[^a-z0-9]/g, ""));
+      const correspondances = {
+        operateur: "operateur", entite: "entite", ville: "ville", plateforme: "plateforme",
+        compte: "compte", url: "url", audience: "abonnes", abonnes: "abonnes",
+        publicationscumulees: "publications", publications: "publications",
+        datedureleve: "dateReleve", date: "dateReleve", statut: "statut"
+      };
+      const colonnes = entetes.map(entete => correspondances[entete] || null);
+      ["operateur", "entite", "ville", "plateforme", "compte", "url", "statut"].forEach(champ => {
+        if (!colonnes.includes(champ)) throw new Error("La colonne « " + NOMS_CHAMPS[champ] + " » est absente du CSV.");
+      });
+      const comptes = lignes.map(colonnesCSV => {
+        const compte = {};
+        colonnes.forEach((champ, index) => {
+          if (!champ) return;
+          let valeur = (colonnesCSV[index] || "").trim();
+          if (valeur.startsWith("'") && /^[=+\-@]/.test(valeur.slice(1))) valeur = valeur.slice(1);
+          if (champ === "abonnes" || champ === "publications") compte[champ] = valeur === "" ? null : Number(valeur.replace(/\s/g, "").replace(",", "."));
+          else compte[champ] = valeur;
+        });
+        return compte;
+      });
+      return { comptes };
+    }
+    function afficherApercuImport(nomFichier, type, verification) {
+      const zone = $("apercu-import");
+      const contenu = $("contenu-apercu");
+      contenu.textContent = "";
+      zone.hidden = false;
+      zone.classList.toggle("erreur-apercu", verification.erreurs.length > 0);
+      ajouterTexte(contenu, "p", "Fichier : " + nomFichier + " (" + type + ")", "discret");
+      $("confirmer-import").hidden = verification.erreurs.length > 0;
+      if (verification.erreurs.length > 0) {
+        etat.importEnAttente = null;
+        ajouterTexte(contenu, "p", "Import refusé. Corrigez les erreurs suivantes :", "erreur");
+        const liste = document.createElement("ul");
+        verification.erreurs.slice(0, 30).forEach(erreur => ajouterTexte(liste, "li", erreur));
+        contenu.appendChild(liste);
+        if (verification.erreurs.length > 30) ajouterTexte(contenu, "p", "… et " + (verification.erreurs.length - 30) + " autres erreurs.");
+        return;
+      }
+      const donnees = verification.donnees;
+      const avecAudience = donnees.comptes.filter(compte => nombreValide(compte.abonnes));
+      const total = avecAudience.reduce((somme, compte) => somme + compte.abonnes, 0);
+      etat.importEnAttente = donnees;
+      $("confirmer-import").hidden = false;
+      ajouterTexte(contenu, "p", "Validation réussie : " + donnees.comptes.length + " comptes, " + avecAudience.length + " audiences publiques, audience cumulée " + formatNombre(total) + ".");
+      ajouterTexte(contenu, "p", (donnees.relevesAdmin || []).length + " relevé(s) administrateur inclus dans cet import.");
+      ajouterTexte(contenu, "p", "Les données actuelles seront remplacées uniquement si vous confirmez.", "discret");
+      const tableau = document.createElement("table");
+      const entete = document.createElement("thead");
+      const ligneEntete = document.createElement("tr");
+      ["Compte", "Ville", "Plateforme", "Audience"].forEach(titre => ajouterTexte(ligneEntete, "th", titre));
+      entete.appendChild(ligneEntete);
+      tableau.appendChild(entete);
+      const corps = document.createElement("tbody");
+      donnees.comptes.slice(0, 5).forEach(compte => {
+        const ligne = document.createElement("tr");
+        ajouterTexte(ligne, "td", compte.compte);
+        ajouterTexte(ligne, "td", compte.ville);
+        ajouterTexte(ligne, "td", compte.plateforme);
+        ajouterTexte(ligne, "td", formatMetric(compte.abonnes, "Non publique"));
+        corps.appendChild(ligne);
+      });
+      tableau.appendChild(corps);
+      contenu.appendChild(tableau);
+      if (donnees.comptes.length > 5) ajouterTexte(contenu, "p", "Aperçu des 5 premiers comptes sur " + donnees.comptes.length + ".", "petit discret");
+    }
+    async function importerFichier(evenement) {
+      const fichier = evenement.target.files[0];
+      if (!fichier) return;
+      annulerImport();
+      try {
+        if (fichier.size > 10 * 1024 * 1024) throw new Error("Le fichier dépasse la limite de 10 Mo.");
+        const texte = await fichier.text();
+        const extension = fichier.name.split(".").pop().toLocaleLowerCase("fr-FR");
+        let brut;
+        let type;
+        if (extension === "json" || fichier.type.includes("json")) {
+          type = "JSON";
+          brut = JSON.parse(texte);
+        } else if (extension === "csv" || fichier.type.includes("csv") || fichier.type === "") {
+          type = "CSV";
+          brut = convertirCSVEnDonnees(texte);
+        } else {
+          throw new Error("Format non reconnu. Choisissez un fichier .json ou .csv.");
+        }
+        const verification = validerDonneesImport(brut, etat.donnees);
+        afficherApercuImport(fichier.name, type, verification);
+      } catch (erreur) {
+        const message = erreur instanceof SyntaxError ? "Le fichier JSON ou CSV est mal formé : " + erreur.message : erreur.message;
+        afficherApercuImport(fichier.name, "inconnu", { erreurs: [message], donnees: null });
+      }
+    }
+    function confirmerImport() {
+      if (!etat.importEnAttente) return;
+      const importees = etat.importEnAttente;
+      const nombre = importees.comptes.length;
+      const identifiant = etat.donnees.idDocument;
+      const revision = etat.donnees.revision;
+      etat.donnees = importees;
+      etat.donnees.idDocument = identifiant;
+      etat.donnees.revision = revision;
+      etat.operateurs.clear();
+      etat.plateforme = "Toutes";
+      etat.recherche = "";
+      etat.edition = false;
+      etat.relevesBrouillon = null;
+      etat.relevesModifies = false;
+      annulerImport();
+      marquerModification();
+      actualiserAffichage(true);
+      annonce("Import confirmé : " + nombre + " comptes et " + (etat.donnees.relevesAdmin || []).length + " relevés administrateur ont remplacé les données précédentes.");
+    }
+    function annulerImport() {
+      etat.importEnAttente = null;
+      $("apercu-import").hidden = true;
+      $("contenu-apercu").textContent = "";
+      $("import-fichier").value = "";
+    }
+
+    function associerEvenements() {
+      $("recherche").addEventListener("input", evenement => { etat.recherche = evenement.target.value; actualiserAffichage(false); });
+      $("filtre-plateforme").addEventListener("change", evenement => { etat.plateforme = evenement.target.value; actualiserAffichage(false); });
+      $("filtres-operateurs").addEventListener("click", evenement => {
+        const bouton = evenement.target.closest("button[data-operateur]");
+        if (!bouton) return;
+        const operateur = bouton.dataset.operateur;
+        if (etat.operateurs.has(operateur)) etat.operateurs.delete(operateur);
+        else etat.operateurs.add(operateur);
+        actualiserAffichage(false);
+      });
+      $("tous-operateurs").addEventListener("click", () => { etat.operateurs.clear(); actualiserAffichage(false); });
+      $("echelle-log").addEventListener("change", evenement => { etat.echelleLog = evenement.target.checked; actualiserAffichage(false); });
+      $("basculer-edition").addEventListener("click", basculerEdition);
+      $("ajouter-compte").addEventListener("click", () => ouvrirFormulaire(null));
+      $("annuler-edition").addEventListener("click", fermerFormulaire);
+      $("formulaire-compte").addEventListener("submit", enregistrerCompte);
+      CHAMPS.forEach(champ => {
+        $("champ-" + champ).addEventListener("input", () => {
+          $("erreur-" + champ).textContent = "";
+          $("champ-" + champ).removeAttribute("aria-invalid");
+        });
+      });
+      $("reinitialiser").addEventListener("click", reinitialiserDonnees);
+      $("exporter-json").addEventListener("click", exporterJSON);
+      $("exporter-csv").addEventListener("click", exporterCSV);
+      $("exporter-excel-consolide").addEventListener("click", exporterExcelConsolide);
+      $("telecharger-html").addEventListener("click", exporterCopieHTML);
+      $("import-fichier").addEventListener("change", importerFichier);
+      $("confirmer-import").addEventListener("click", confirmerImport);
+      $("annuler-import").addEventListener("click", annulerImport);
+      let minuteurRedimensionnement;
+      window.addEventListener("resize", () => {
+        clearTimeout(minuteurRedimensionnement);
+        minuteurRedimensionnement = setTimeout(() => dessinerGraphiques(comptesFiltres()), 150);
+      });
+    }
+    function initialiser() {
+      etat.donnees = chargerDonnees();
+      associerEvenements();
+      actualiserAffichage(true);
+      if (etat.avertissementChargement) annonce(etat.avertissementChargement, "erreur");
+    }
+    initialiser();
+  </script></body></html>
