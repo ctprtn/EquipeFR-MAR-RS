@@ -287,8 +287,11 @@
         <div><label for="analyse-compte">Compte à analyser</label><select id="analyse-compte"></select></div>
         <div><label for="analyse-metrique">Indicateur à visualiser</label><select id="analyse-metrique"><option value="publications">Publications</option><option value="impressions">Impressions</option><option value="portee">Portée</option><option value="reactions">Réactions</option><option value="commentaires">Commentaires</option><option value="partages">Partages</option><option value="abonnes">Abonnés</option><option value="engagement">Taux d’engagement (%)</option></select></div>
       </div>
+      <p id="resume-croissance" class="total-publications">Aucune progression d’audience à afficher sans relevés administrateur.</p>
       <p id="description-tendance" class="petit discret">Les tendances utiliseront uniquement les valeurs administrateur enregistrées. Les valeurs absentes resteront visibles comme des interruptions, jamais comme des zéros.</p>
       <div id="graphique-tendance" class="graphique"></div>
+      <div class="actions"><button id="exporter-powerpoint" type="button">Exporter la slide PowerPoint du compte analysé</button></div>
+      <p class="petit discret">La slide contient les courbes de taux d’engagement et d’audience administrateur, ainsi que la progression entre le premier et le dernier relevé disponible.</p>
     </section>
     <section class="panneau" aria-labelledby="titre-transfert">
       <h2 id="titre-transfert">Sauvegarde et transfert</h2>
@@ -296,6 +299,7 @@
       <div class="actions">
         <button id="exporter-json" type="button">Exporter une sauvegarde JSON</button>
         <button id="exporter-csv" type="button">Exporter CSV UTF-8 pour Excel français</button>
+        <button id="exporter-excel-consolide" type="button">Exporter le classeur Excel consolidé (.xlsx)</button>
         <button id="telecharger-html" type="button" class="primaire">Télécharger une copie HTML à jour</button>
       </div>
       <div class="champ-fichier">
@@ -318,7 +322,7 @@
         <li>Cliquer sur « Modifier les données » pour activer le mode édition, puis ajouter, modifier ou supprimer un compte.</li>
         <li>Dans « Saisie administrateur », ajouter une ligne par compte et par mois, remplir les statistiques obtenues dans les outils administrateurs, puis enregistrer. Les changements valides sont aussi sauvegardés automatiquement.</li>
         <li>Consulter les calculs et choisir un compte et un indicateur dans « Analyses et tendances ».</li>
-        <li>Télécharger une copie HTML à jour ou une sauvegarde JSON. Les CSV permettent de consulter les comptes ou les relevés dans Excel.</li>
+        <li>Télécharger une copie HTML à jour ou une sauvegarde JSON. Les boutons d’export permettent aussi d’obtenir les CSV, le classeur Excel consolidé (.xlsx) et la slide PowerPoint (.pptx) du compte analysé.</li>
         <li>Transférer ce fichier par courriel, clé USB ou service de partage, puis l’ouvrir sur l’autre appareil.</li>
       </ol>
       <p class="note-locale">Le <strong>localStorage</strong> conserve les comptes et les relevés administrateur dans ce navigateur et sur cet appareil. Les modifications ne se synchronisent pas automatiquement. Pour les transférer, il faut utiliser la copie HTML à jour ou le fichier JSON. Aucun classeur Excel n’est nécessaire pour saisir les statistiques dans l’interface ou pour consulter les analyses.</p>
@@ -2522,10 +2526,48 @@
       return valeurNumeriqueAdmin(releve[metrique]);
     }
 
+    function syntheseAudienceCompte(compteUrl) {
+      const releves = (etat.donnees.relevesAdmin || [])
+        .filter(releve => releve.compteUrl === compteUrl)
+        .sort((a, b) => a.periode.localeCompare(b.periode));
+      const audiences = releves.filter(releve => valeurNumeriqueAdmin(releve.abonnes) !== null)
+        .map(releve => ({ periode: releve.periode, valeur: valeurNumeriqueAdmin(releve.abonnes) }));
+      const engagements = releves.map(releve => ({ periode: releve.periode, valeur: calculsReleve(releve).engagement }))
+        .filter(releve => releve.valeur !== null);
+      const premier = audiences[0] || null;
+      const dernier = audiences[audiences.length - 1] || null;
+      const augmentation = premier && dernier ? dernier.valeur - premier.valeur : null;
+      const pourcentage = premier && dernier && premier.valeur > 0 ? augmentation / premier.valeur * 100 : null;
+      return { releves, audiences, engagements, premier, dernier, augmentation, pourcentage, dernierEngagement: engagements[engagements.length - 1] || null };
+    }
+
+    function mettreAJourResumeCroissance(compteUrl) {
+      const zone = $("resume-croissance");
+      if (!compteUrl) {
+        zone.textContent = "Aucune progression d’audience à afficher sans compte analysé.";
+        return;
+      }
+      const synthese = syntheseAudienceCompte(compteUrl);
+      if (!synthese.premier || !synthese.dernier) {
+        zone.textContent = "Audience administrateur : aucune valeur d’abonnés saisie pour ce compte.";
+        return;
+      }
+      if (synthese.audiences.length < 2) {
+        zone.textContent = "Audience administrateur : " + formatNombre(synthese.premier.valeur) + " abonnés en " + formatPeriode(synthese.premier.periode) + ". Ajoutez un autre relevé pour calculer la progression.";
+        return;
+      }
+      const signe = synthese.augmentation >= 0 ? "+" : "";
+      let texte = "Audience administrateur : " + formatNombre(synthese.premier.valeur) + " (" + formatPeriode(synthese.premier.periode) + ") → " + formatNombre(synthese.dernier.valeur) + " (" + formatPeriode(synthese.dernier.periode) + "), soit " + signe + formatNombre(synthese.augmentation) + " abonnés";
+      texte += synthese.pourcentage === null ? ", pourcentage non calculable avec une audience initiale nulle." : " (" + signe + formatDecimal(synthese.pourcentage) + " %).";
+      if (synthese.dernierEngagement) texte += " Dernier taux d’engagement calculé : " + formatDecimal(synthese.dernierEngagement.valeur) + " % en " + formatPeriode(synthese.dernierEngagement.periode) + ".";
+      zone.textContent = texte;
+    }
+
     function dessinerTendanceAdmin() {
       const conteneur = $("graphique-tendance");
       const metrique = etat.analyseMetrique;
       const compteUrl = etat.analyseCompte;
+      mettreAJourResumeCroissance(compteUrl);
       if (!compteUrl) {
         messageGraphiqueVide(conteneur, "Ajoutez un relevé administrateur ou choisissez un compte à analyser.");
         return;
@@ -2615,6 +2657,7 @@
       $("ajouter-releve").addEventListener("click", ajouterLigneAdmin);
       $("enregistrer-releves").addEventListener("click", () => enregistrerRelevesAdmin(false));
       $("exporter-releves-csv").addEventListener("click", exporterRelevesCSV);
+      $("exporter-powerpoint").addEventListener("click", exporterPowerPoint);
       $("corps-releves").addEventListener("input", modifierCelluleAdmin);
       $("corps-releves").addEventListener("change", evenement => {
         modifierCelluleAdmin(evenement);
@@ -2649,6 +2692,447 @@
       afficherTableauAdmin();
       afficherSyntheseAdmin();
       dessinerTendanceAdmin();
+    }
+
+    // EXPORT OFFICE NATIF : archive ZIP sans compression et classeur XLSX Open XML.
+    const TABLE_CRC32 = (() => {
+      const table = new Uint32Array(256);
+      for (let index = 0; index < 256; index += 1) {
+        let valeur = index;
+        for (let bit = 0; bit < 8; bit += 1) valeur = (valeur & 1) ? (valeur >>> 1) ^ 0xEDB88320 : valeur >>> 1;
+        table[index] = valeur >>> 0;
+      }
+      return table;
+    })();
+
+    function crc32(donnees) {
+      let crc = 0xFFFFFFFF;
+      for (const octet of donnees) crc = TABLE_CRC32[(crc ^ octet) & 0xFF] ^ (crc >>> 8);
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function concatenerOctets(tableaux) {
+      const longueur = tableaux.reduce((somme, tableau) => somme + tableau.length, 0);
+      const resultat = new Uint8Array(longueur);
+      let position = 0;
+      tableaux.forEach(tableau => { resultat.set(tableau, position); position += tableau.length; });
+      return resultat;
+    }
+
+    function dateDos(date) {
+      const annee = Math.max(1980, date.getFullYear());
+      return {
+        temps: (date.getHours() << 11) | (date.getMinutes() << 5) | Math.floor(date.getSeconds() / 2),
+        date: ((annee - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate()
+      };
+    }
+
+    function creerZip(fichiers) {
+      const encodeur = new TextEncoder();
+      const maintenant = dateDos(new Date());
+      const partiesLocales = [];
+      const partiesCentrales = [];
+      let positionLocale = 0;
+      fichiers.forEach(fichier => {
+        const nom = encodeur.encode(fichier.nom);
+        const donnees = typeof fichier.contenu === "string" ? encodeur.encode(fichier.contenu) : fichier.contenu;
+        const crc = crc32(donnees);
+        const offset = positionLocale;
+        const local = new Uint8Array(30 + nom.length);
+        const vueLocale = new DataView(local.buffer);
+        vueLocale.setUint32(0, 0x04034B50, true);
+        vueLocale.setUint16(4, 20, true);
+        vueLocale.setUint16(6, 0x0800, true);
+        vueLocale.setUint16(8, 0, true);
+        vueLocale.setUint16(10, maintenant.temps, true);
+        vueLocale.setUint16(12, maintenant.date, true);
+        vueLocale.setUint32(14, crc, true);
+        vueLocale.setUint32(18, donnees.length, true);
+        vueLocale.setUint32(22, donnees.length, true);
+        vueLocale.setUint16(26, nom.length, true);
+        vueLocale.setUint16(28, 0, true);
+        local.set(nom, 30);
+        partiesLocales.push(local, donnees);
+        positionLocale += local.length + donnees.length;
+
+        const central = new Uint8Array(46 + nom.length);
+        const vueCentrale = new DataView(central.buffer);
+        vueCentrale.setUint32(0, 0x02014B50, true);
+        vueCentrale.setUint16(4, 20, true);
+        vueCentrale.setUint16(6, 20, true);
+        vueCentrale.setUint16(8, 0x0800, true);
+        vueCentrale.setUint16(10, 0, true);
+        vueCentrale.setUint16(12, maintenant.temps, true);
+        vueCentrale.setUint16(14, maintenant.date, true);
+        vueCentrale.setUint32(16, crc, true);
+        vueCentrale.setUint32(20, donnees.length, true);
+        vueCentrale.setUint32(24, donnees.length, true);
+        vueCentrale.setUint16(28, nom.length, true);
+        vueCentrale.setUint16(30, 0, true);
+        vueCentrale.setUint16(32, 0, true);
+        vueCentrale.setUint16(34, 0, true);
+        vueCentrale.setUint16(36, 0, true);
+        vueCentrale.setUint32(38, 0, true);
+        vueCentrale.setUint32(42, offset, true);
+        central.set(nom, 46);
+        partiesCentrales.push(central);
+      });
+      const tailleCentrale = partiesCentrales.reduce((somme, partie) => somme + partie.length, 0);
+      const fin = new Uint8Array(22);
+      const vueFin = new DataView(fin.buffer);
+      vueFin.setUint32(0, 0x06054B50, true);
+      vueFin.setUint16(4, 0, true);
+      vueFin.setUint16(6, 0, true);
+      vueFin.setUint16(8, fichiers.length, true);
+      vueFin.setUint16(10, fichiers.length, true);
+      vueFin.setUint32(12, tailleCentrale, true);
+      vueFin.setUint32(16, positionLocale, true);
+      vueFin.setUint16(20, 0, true);
+      return concatenerOctets([...partiesLocales, ...partiesCentrales, fin]);
+    }
+
+    function xmlEchapper(valeur) {
+      return String(valeur).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "")
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+    }
+
+    function colonneExcel(index) {
+      let nombre = index + 1;
+      let nom = "";
+      while (nombre > 0) {
+        const reste = (nombre - 1) % 26;
+        nom = String.fromCharCode(65 + reste) + nom;
+        nombre = Math.floor((nombre - 1) / 26);
+      }
+      return nom;
+    }
+
+    function celluleExcel(valeur, ligne, colonne, style = 0) {
+      if (valeur && typeof valeur === "object" && "valeur" in valeur) {
+        style = valeur.style || 0;
+        valeur = valeur.valeur;
+      }
+      if (valeur === null || valeur === undefined || valeur === "") return "";
+      const reference = colonneExcel(colonne) + ligne;
+      const attributStyle = style ? " s=\"" + style + "\"" : "";
+      if (typeof valeur === "number" && Number.isFinite(valeur)) return "<c r=\"" + reference + "\"" + attributStyle + "><v>" + valeur + "</v></c>";
+      const texte = String(valeur);
+      const preservation = /^\s|\s$/.test(texte) ? " xml:space=\"preserve\"" : "";
+      return "<c r=\"" + reference + "\"" + attributStyle + " t=\"inlineStr\"><is><t" + preservation + ">" + xmlEchapper(texte) + "</t></is></c>";
+    }
+
+    function feuilleExcel(lignes, largeurs = []) {
+      const nombreColonnes = Math.max(1, ...lignes.map(ligne => ligne.length));
+      const derniereCellule = colonneExcel(nombreColonnes - 1) + Math.max(1, lignes.length);
+      const colonnes = largeurs.length ? "<cols>" + largeurs.map((largeur, index) => "<col min=\"" + (index + 1) + "\" max=\"" + (index + 1) + "\" width=\"" + largeur + "\" customWidth=\"1\"/>").join("") + "</cols>" : "";
+      const rangees = lignes.map((ligne, indexLine) => "<row r=\"" + (indexLine + 1) + "\">" + ligne.map((valeur, indexCol) => celluleExcel(valeur, indexLine + 1, indexCol, indexLine === 0 ? 1 : 0)).join("") + "</row>").join("");
+      return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        + "<worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+        + "<sheetViews><sheetView workbookViewId=\"0\"><pane ySplit=\"1\" topLeftCell=\"A2\" activePane=\"bottomLeft\" state=\"frozen\"/></sheetView></sheetViews>"
+        + colonnes + "<sheetData>" + rangees + "</sheetData>"
+        + (lignes.length > 1 ? "<autoFilter ref=\"A1:" + derniereCellule + "\"/>" : "")
+        + "<pageMargins left=\"0.25\" right=\"0.25\" top=\"0.5\" bottom=\"0.5\" header=\"0.2\" footer=\"0.2\"/></worksheet>";
+    }
+
+    function stylesExcel() {
+      return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>"
+        + "<styleSheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\">"
+        + "<fonts count=\"2\"><font><sz val=\"11\"/><name val=\"Arial\"/></font><font><b/><sz val=\"11\"/><color rgb=\"FFFFFFFF\"/><name val=\"Arial\"/></font></fonts>"
+        + "<fills count=\"3\"><fill><patternFill patternType=\"none\"/></fill><fill><patternFill patternType=\"gray125\"/></fill><fill><patternFill patternType=\"solid\"><fgColor rgb=\"FF1F4E78\"/><bgColor indexed=\"64\"/></patternFill></fill></fills>"
+        + "<borders count=\"1\"><border><left/><right/><top/><bottom/><diagonal/></border></borders>"
+        + "<cellStyleXfs count=\"1\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\"/></cellStyleXfs>"
+        + "<cellXfs count=\"4\"><xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>"
+        + "<xf numFmtId=\"0\" fontId=\"1\" fillId=\"2\" borderId=\"0\" xfId=\"0\" applyFont=\"1\" applyFill=\"1\" applyAlignment=\"1\"><alignment horizontal=\"center\" vertical=\"center\" wrapText=\"1\"/></xf>"
+        + "<xf numFmtId=\"3\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/>"
+        + "<xf numFmtId=\"10\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\" applyNumberFormat=\"1\"/></cellXfs>"
+        + "<cellStyles count=\"1\"><cellStyle name=\"Normal\" xfId=\"0\" builtinId=\"0\"/></cellStyles></styleSheet>";
+    }
+
+    function entierExcel(valeur) {
+      return { valeur, style: 2 };
+    }
+
+    function pourcentageExcel(valeur) {
+      return valeur === null || valeur === undefined ? null : { valeur: valeur / 100, style: 3 };
+    }
+
+    function lignesSyntheseExcel() {
+      const lignes = [[
+        "Compte", "Opérateur", "Plateforme", "Première période", "Première audience", "Dernière période",
+        "Dernière audience", "Augmentation abonnés", "Augmentation (%)", "Dernier taux d’engagement"
+      ]];
+      const urls = Array.from(new Set((etat.donnees.relevesAdmin || []).map(releve => releve.compteUrl)));
+      urls.forEach(url => {
+        const synthese = syntheseAudienceCompte(url);
+        const releve = synthese.releves[0];
+        const compte = etat.donnees.comptes.find(element => element.url === url);
+        lignes.push([
+          releve ? releve.compte : "", compte ? compte.operateur : "", compte ? compte.plateforme : "",
+          synthese.premier ? synthese.premier.periode : "", synthese.premier ? entierExcel(synthese.premier.valeur) : null,
+          synthese.dernier ? synthese.dernier.periode : "", synthese.dernier ? entierExcel(synthese.dernier.valeur) : null,
+          synthese.audiences.length > 1 && synthese.augmentation !== null ? entierExcel(synthese.augmentation) : null,
+          pourcentageExcel(synthese.audiences.length > 1 ? synthese.pourcentage : null),
+          synthese.dernierEngagement ? pourcentageExcel(synthese.dernierEngagement.valeur) : null
+        ]);
+      });
+      return lignes;
+    }
+
+    function lignesConsolideesExcel() {
+      const lignes = [[
+        "Opérateur", "Entité", "Ville", "Plateforme", "Compte", "URL", "Mois", "Publications", "Impressions",
+        "Portée", "Réactions", "Commentaires", "Partages", "Abonnés administrateur", "Interactions",
+        "Taux d’engagement", "Moyenne interactions / publication"
+      ]];
+      const releves = (etat.donnees.relevesAdmin || []).slice().sort((a, b) => (a.compte + a.periode).localeCompare(b.compte + b.periode, "fr"));
+      releves.forEach(releve => {
+        const compte = etat.donnees.comptes.find(element => element.url === releve.compteUrl);
+        const calculs = calculsReleve(releve);
+        lignes.push([
+          compte ? compte.operateur : "", compte ? compte.entite : "", compte ? compte.ville : "", compte ? compte.plateforme : "",
+          releve.compte, releve.compteUrl, releve.periode,
+          ...CHAMPS_METRIQUES_ADMIN.map(champ => releve[champ] === null ? null : entierExcel(releve[champ])),
+          calculs.interactions === null ? null : entierExcel(calculs.interactions), pourcentageExcel(calculs.engagement), calculs.moyenne
+        ]);
+      });
+      return lignes;
+    }
+
+    function lignesComptesExcel() {
+      const lignes = [["Opérateur", "Entité", "Ville", "Plateforme", "Compte", "URL", "Audience publique", "Publications cumulées", "Date du relevé", "Statut"]];
+      etat.donnees.comptes.forEach(compte => lignes.push([
+        compte.operateur, compte.entite, compte.ville, compte.plateforme, compte.compte, compte.url,
+        nombreValide(compte.abonnes) ? entierExcel(compte.abonnes) : null,
+        nombreValide(compte.publications) ? entierExcel(compte.publications) : null,
+        dateDuCompte(compte), compte.statut
+      ]));
+      return lignes;
+    }
+
+    function creerClasseurXLSX() {
+      const feuilles = [
+        { nom: "Synthèse audience", lignes: lignesSyntheseExcel(), largeurs: [32, 26, 16, 16, 18, 16, 18, 20, 18, 22] },
+        { nom: "Données consolidées", lignes: lignesConsolideesExcel(), largeurs: [24, 38, 18, 16, 32, 45, 12, 14, 14, 14, 14, 16, 14, 20, 14, 18, 24] },
+        { nom: "Comptes", lignes: lignesComptesExcel(), largeurs: [26, 42, 20, 16, 34, 48, 18, 20, 16, 55] }
+      ];
+      const types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
+        + "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/>"
+        + "<Override PartName=\"/xl/workbook.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml\"/>"
+        + feuilles.map((feuille, index) => "<Override PartName=\"/xl/worksheets/sheet" + (index + 1) + ".xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml\"/>").join("")
+        + "<Override PartName=\"/xl/styles.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml\"/>"
+        + "<Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/></Types>";
+      const racineRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+        + "<Relationship Id=\"rId1\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument\" Target=\"xl/workbook.xml\"/>"
+        + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>"
+        + "<Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties\" Target=\"docProps/app.xml\"/></Relationships>";
+      const workbook = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><bookViews><workbookView/></bookViews><sheets>"
+        + feuilles.map((feuille, index) => "<sheet name=\"" + xmlEchapper(feuille.nom) + "\" sheetId=\"" + (index + 1) + "\" r:id=\"rId" + (index + 1) + "\"/>").join("") + "</sheets></workbook>";
+      const workbookRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
+        + feuilles.map((feuille, index) => "<Relationship Id=\"rId" + (index + 1) + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet" + (index + 1) + ".xml\"/>").join("")
+        + "<Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>";
+      const horodatage = new Date().toISOString();
+      const core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>Données consolidées — comptes publics français au Maroc</dc:title><dc:creator>Application autonome</dc:creator><dcterms:created xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:modified></cp:coreProperties>";
+      const app = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>Application autonome hors ligne</Application></Properties>";
+      const fichiers = [
+        { nom: "[Content_Types].xml", contenu: types }, { nom: "_rels/.rels", contenu: racineRels },
+        { nom: "xl/workbook.xml", contenu: workbook }, { nom: "xl/_rels/workbook.xml.rels", contenu: workbookRels },
+        { nom: "xl/styles.xml", contenu: stylesExcel() }, { nom: "docProps/core.xml", contenu: core }, { nom: "docProps/app.xml", contenu: app }
+      ];
+      feuilles.forEach((feuille, index) => fichiers.push({ nom: "xl/worksheets/sheet" + (index + 1) + ".xml", contenu: feuilleExcel(feuille.lignes, feuille.largeurs) }));
+      return creerZip(fichiers);
+    }
+
+    function exporterExcelConsolide() {
+      try {
+        const classeur = creerClasseurXLSX();
+        telechargerFichier(classeur, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "corpus-consolide-" + dateFichier() + ".xlsx");
+        annonce("Classeur Excel consolidé téléchargé : synthèse d’audience, données consolidées et " + etat.donnees.comptes.length + " comptes.");
+      } catch (erreur) {
+        annonce("Le classeur Excel n’a pas pu être créé : " + erreur.message, "erreur");
+      }
+    }
+
+    // EXPORT POWERPOINT NATIF : graphiques SVG convertis en PNG puis slide Open XML.
+    function svgTendanceExport(releves, metrique, titre) {
+      const largeur = 640;
+      const hauteur = 320;
+      const gauche = 68;
+      const droite = 20;
+      const haut = 52;
+      const bas = 48;
+      const largeurTrace = largeur - gauche - droite;
+      const hauteurTrace = hauteur - haut - bas;
+      const points = releves.map((releve, index) => ({ releve, index, valeur: valeurTendance(releve, metrique) }));
+      const valeurs = points.filter(point => point.valeur !== null).map(point => point.valeur);
+      const maximum = Math.max(1, ...valeurs);
+      const xPour = index => releves.length <= 1 ? gauche + largeurTrace / 2 : gauche + index / (releves.length - 1) * largeurTrace;
+      const yPour = valeur => haut + hauteurTrace - valeur / maximum * hauteurTrace;
+      const parties = [
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"640\" height=\"320\" viewBox=\"0 0 640 320\">",
+        "<rect width=\"640\" height=\"320\" fill=\"#FFFFFF\"/>",
+        "<text x=\"20\" y=\"28\" font-family=\"Arial, sans-serif\" font-size=\"18\" font-weight=\"700\" fill=\"#1F2937\">" + xmlEchapper(titre) + "</text>"
+      ];
+      if (!valeurs.length) {
+        parties.push("<text x=\"320\" y=\"170\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"16\" fill=\"#4B5563\">Données non disponibles</text>", "</svg>");
+        return parties.join("");
+      }
+      [0, 0.5, 1].forEach(ratio => {
+        const y = haut + hauteurTrace - ratio * hauteurTrace;
+        const valeur = maximum * ratio;
+        const etiquette = metrique === "engagement" ? formatDecimal(valeur) + " %" : formatCompact(valeur);
+        parties.push("<line x1=\"" + gauche + "\" y1=\"" + y + "\" x2=\"" + (largeur - droite) + "\" y2=\"" + y + "\" stroke=\"#E5E7EB\" stroke-dasharray=\"4 4\"/>");
+        parties.push("<text x=\"" + (gauche - 8) + "\" y=\"" + (y + 4) + "\" text-anchor=\"end\" font-family=\"Arial, sans-serif\" font-size=\"11\" fill=\"#4B5563\">" + xmlEchapper(etiquette) + "</text>");
+      });
+      const saut = Math.max(1, Math.ceil(releves.length / 6));
+      releves.forEach((releve, index) => {
+        if (index % saut !== 0 && index !== releves.length - 1) return;
+        parties.push("<text x=\"" + xPour(index) + "\" y=\"" + (hauteur - 18) + "\" text-anchor=\"middle\" font-family=\"Arial, sans-serif\" font-size=\"11\" fill=\"#4B5563\">" + xmlEchapper(releve.periode) + "</text>");
+      });
+      let segment = [];
+      const tracer = () => {
+        if (segment.length > 1) parties.push("<polyline points=\"" + segment.map(point => point.x + "," + point.y).join(" ") + "\" fill=\"none\" stroke=\"#C2410C\" stroke-width=\"4\" stroke-linejoin=\"round\" stroke-linecap=\"round\"/>");
+        segment = [];
+      };
+      points.forEach(point => {
+        if (point.valeur === null) { tracer(); return; }
+        segment.push({ x: xPour(point.index), y: yPour(point.valeur) });
+      });
+      tracer();
+      points.forEach(point => {
+        if (point.valeur === null) return;
+        const texte = metrique === "engagement" ? formatDecimal(point.valeur) + " %" : formatNombre(point.valeur);
+        parties.push("<circle cx=\"" + xPour(point.index) + "\" cy=\"" + yPour(point.valeur) + "\" r=\"6\" fill=\"#C2410C\" stroke=\"#FFFFFF\" stroke-width=\"2\"><title>" + xmlEchapper(formatPeriode(point.releve.periode) + " — " + texte) + "</title></circle>");
+      });
+      parties.push("</svg>");
+      return parties.join("");
+    }
+
+    async function svgVersPng(svg) {
+      const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }));
+      try {
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("Le graphique SVG n’a pas pu être converti en image."));
+          image.src = url;
+        });
+        const canvas = document.createElement("canvas");
+        canvas.width = 1280;
+        canvas.height = 640;
+        const contexte = canvas.getContext("2d");
+        contexte.fillStyle = "#FFFFFF";
+        contexte.fillRect(0, 0, canvas.width, canvas.height);
+        contexte.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
+        if (!blob) throw new Error("Le navigateur n’a pas pu produire l’image PNG.");
+        return new Uint8Array(await blob.arrayBuffer());
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    function groupeFormesPPTX() {
+      return "<p:nvGrpSpPr><p:cNvPr id=\"1\" name=\"\"/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x=\"0\" y=\"0\"/><a:ext cx=\"0\" cy=\"0\"/><a:chOff x=\"0\" y=\"0\"/><a:chExt cx=\"0\" cy=\"0\"/></a:xfrm></p:grpSpPr>";
+    }
+
+    function formeTextePPTX(id, nom, x, y, cx, cy, texte, taille = 1800, gras = false, couleur = "1F2937") {
+      const paragraphes = String(texte).split("\n").map(ligne => "<a:p><a:r><a:rPr lang=\"fr-FR\" sz=\"" + taille + "\"" + (gras ? " b=\"1\"" : "") + "><a:solidFill><a:srgbClr val=\"" + couleur + "\"/></a:solidFill></a:rPr><a:t>" + xmlEchapper(ligne) + "</a:t></a:r><a:endParaRPr lang=\"fr-FR\" sz=\"" + taille + "\"/></a:p>").join("");
+      return "<p:sp><p:nvSpPr><p:cNvPr id=\"" + id + "\" name=\"" + xmlEchapper(nom) + "\"/><p:cNvSpPr txBox=\"1\"/><p:nvPr/></p:nvSpPr>"
+        + "<p:spPr><a:xfrm><a:off x=\"" + x + "\" y=\"" + y + "\"/><a:ext cx=\"" + cx + "\" cy=\"" + cy + "\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>"
+        + "<p:txBody><a:bodyPr wrap=\"square\"/><a:lstStyle/>" + paragraphes + "</p:txBody></p:sp>";
+    }
+
+    function imagePPTX(id, nom, relation, x, y, cx, cy) {
+      return "<p:pic><p:nvPicPr><p:cNvPr id=\"" + id + "\" name=\"" + xmlEchapper(nom) + "\"/><p:cNvPicPr><a:picLocks noChangeAspect=\"1\"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>"
+        + "<p:blipFill><a:blip r:embed=\"" + relation + "\"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>"
+        + "<p:spPr><a:xfrm><a:off x=\"" + x + "\" y=\"" + y + "\"/><a:ext cx=\"" + cx + "\" cy=\"" + cy + "\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></p:spPr></p:pic>";
+    }
+
+    function themePPTX() {
+      return "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><a:theme xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" name=\"Application autonome\"><a:themeElements>"
+        + "<a:clrScheme name=\"Personnalise\"><a:dk1><a:srgbClr val=\"1F2937\"/></a:dk1><a:lt1><a:srgbClr val=\"FFFFFF\"/></a:lt1><a:dk2><a:srgbClr val=\"374151\"/></a:dk2><a:lt2><a:srgbClr val=\"F3F4F6\"/></a:lt2><a:accent1><a:srgbClr val=\"C2410C\"/></a:accent1><a:accent2><a:srgbClr val=\"1877F2\"/></a:accent2><a:accent3><a:srgbClr val=\"C13584\"/></a:accent3><a:accent4><a:srgbClr val=\"0A66C2\"/></a:accent4><a:accent5><a:srgbClr val=\"166534\"/></a:accent5><a:accent6><a:srgbClr val=\"6B7280\"/></a:accent6><a:hlink><a:srgbClr val=\"1D4ED8\"/></a:hlink><a:folHlink><a:srgbClr val=\"1E3A8A\"/></a:folHlink></a:clrScheme>"
+        + "<a:fontScheme name=\"Arial\"><a:majorFont><a:latin typeface=\"Arial\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:majorFont><a:minorFont><a:latin typeface=\"Arial\"/><a:ea typeface=\"\"/><a:cs typeface=\"\"/></a:minorFont></a:fontScheme>"
+        + "<a:fmtScheme name=\"Personnalise\"><a:fillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:fillStyleLst>"
+        + "<a:lnStyleLst><a:ln w=\"9525\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"25400\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln><a:ln w=\"38100\" cap=\"flat\" cmpd=\"sng\" algn=\"ctr\"><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:prstDash val=\"solid\"/></a:ln></a:lnStyleLst>"
+        + "<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>"
+        + "<a:bgFillStyleLst><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill><a:solidFill><a:schemeClr val=\"phClr\"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>"
+        + "</a:themeElements><a:objectDefaults/><a:extraClrSchemeLst/></a:theme>";
+    }
+
+    function creerPresentationPPTX(imageEngagement, imageAudience, compte, synthese) {
+      const nomCompte = compte ? compte.compte : (synthese.releves[0] ? synthese.releves[0].compte : "Compte analysé");
+      const periodes = synthese.releves.map(releve => releve.periode).sort();
+      const sousTitre = nomCompte + (periodes.length ? " — " + periodes[0] + " à " + periodes[periodes.length - 1] : "");
+      let resume = "Historique d’audience insuffisant pour calculer une progression.";
+      if (synthese.premier && synthese.dernier) {
+        resume = "Audience : " + formatNombre(synthese.premier.valeur) + " (" + formatPeriode(synthese.premier.periode) + ") → " + formatNombre(synthese.dernier.valeur) + " (" + formatPeriode(synthese.dernier.periode) + ")";
+        if (synthese.audiences.length > 1) {
+          const signe = synthese.augmentation >= 0 ? "+" : "";
+          resume += "\nProgression : " + signe + formatNombre(synthese.augmentation) + " abonnés";
+          resume += synthese.pourcentage === null ? " ; pourcentage non calculable." : " (" + signe + formatDecimal(synthese.pourcentage) + " %).";
+        }
+      }
+      if (synthese.dernierEngagement) resume += "\nDernier taux d’engagement : " + formatDecimal(synthese.dernierEngagement.valeur) + " % (" + formatPeriode(synthese.dernierEngagement.periode) + ").";
+      const formes = groupeFormesPPTX()
+        + formeTextePPTX(2, "Titre", 457200, 220000, 11277600, 520000, "Tendances de l’audience et de l’engagement", 2600, true)
+        + formeTextePPTX(3, "Compte", 457200, 780000, 11277600, 420000, sousTitre, 1500, false, "4B5563")
+        + imagePPTX(4, "Courbe des taux d’engagement", "rId2", 457200, 1350000, 5486400, 2750000)
+        + imagePPTX(5, "Courbe de l’audience administrateur", "rId3", 6248400, 1350000, 5486400, 2750000)
+        + formeTextePPTX(6, "Synthèse", 457200, 4300000, 5486400, 1450000, resume, 1500, false)
+        + formeTextePPTX(7, "Méthodologie", 6248400, 4300000, 5486400, 1450000, "Source : relevés administrateur saisis dans index.html.\nLes valeurs absentes ne sont pas remplacées par zéro.\nExport local généré le " + new Date().toLocaleString("fr-FR") + ".", 1200, false, "4B5563");
+      const slide = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><p:sld xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:spTree>" + formes + "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>";
+      const presentation = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><p:presentation xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:sldMasterIdLst><p:sldMasterId id=\"2147483648\" r:id=\"rId1\"/></p:sldMasterIdLst><p:sldIdLst><p:sldId id=\"256\" r:id=\"rId2\"/></p:sldIdLst><p:sldSz cx=\"12192000\" cy=\"6858000\" type=\"wide\"/><p:notesSz cx=\"6858000\" cy=\"9144000\"/></p:presentation>";
+      const master = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><p:sldMaster xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\"><p:cSld><p:spTree>" + groupeFormesPPTX() + "</p:spTree></p:cSld><p:clrMap bg1=\"lt1\" tx1=\"dk1\" bg2=\"lt2\" tx2=\"dk2\" accent1=\"accent1\" accent2=\"accent2\" accent3=\"accent3\" accent4=\"accent4\" accent5=\"accent5\" accent6=\"accent6\" hlink=\"hlink\" folHlink=\"folHlink\"/><p:sldLayoutIdLst><p:sldLayoutId id=\"2147483649\" r:id=\"rId1\"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>";
+      const layout = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><p:sldLayout xmlns:a=\"http://schemas.openxmlformats.org/drawingml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\" xmlns:p=\"http://schemas.openxmlformats.org/presentationml/2006/main\" type=\"blank\" preserve=\"1\"><p:cSld name=\"Vide\"><p:spTree>" + groupeFormesPPTX() + "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>";
+      const types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"><Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/><Default Extension=\"png\" ContentType=\"image/png\"/>"
+        + "<Override PartName=\"/ppt/presentation.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml\"/><Override PartName=\"/ppt/slides/slide1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slide+xml\"/><Override PartName=\"/ppt/slideMasters/slideMaster1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml\"/><Override PartName=\"/ppt/slideLayouts/slideLayout1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml\"/><Override PartName=\"/ppt/theme/theme1.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.theme+xml\"/><Override PartName=\"/docProps/core.xml\" ContentType=\"application/vnd.openxmlformats-package.core-properties+xml\"/><Override PartName=\"/docProps/app.xml\" ContentType=\"application/vnd.openxmlformats-officedocument.extended-properties+xml\"/></Types>";
+      const relation = (id, type, target) => "<Relationship Id=\"" + id + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/" + type + "\" Target=\"" + target + "\"/>";
+      const relationsRacine = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "officeDocument", "ppt/presentation.xml") + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties\" Target=\"docProps/core.xml\"/>" + relation("rId3", "extended-properties", "docProps/app.xml") + "</Relationships>";
+      const relationsPresentation = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "slideMaster", "slideMasters/slideMaster1.xml") + relation("rId2", "slide", "slides/slide1.xml") + relation("rId3", "theme", "theme/theme1.xml") + "</Relationships>";
+      const relationsMaster = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "slideLayout", "../slideLayouts/slideLayout1.xml") + relation("rId2", "theme", "../theme/theme1.xml") + "</Relationships>";
+      const relationsLayout = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "slideMaster", "../slideMasters/slideMaster1.xml") + "</Relationships>";
+      const relationsSlide = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">" + relation("rId1", "slideLayout", "../slideLayouts/slideLayout1.xml") + "<Relationship Id=\"rId2\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"../media/image1.png\"/><Relationship Id=\"rId3\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/image\" Target=\"../media/image2.png\"/></Relationships>";
+      const horodatage = new Date().toISOString();
+      const core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>Tendances audience et engagement — " + xmlEchapper(nomCompte) + "</dc:title><dc:creator>Application autonome</dc:creator><dcterms:created xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:modified></cp:coreProperties>";
+      const app = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>Application autonome hors ligne</Application><Slides>1</Slides></Properties>";
+      return creerZip([
+        { nom: "[Content_Types].xml", contenu: types }, { nom: "_rels/.rels", contenu: relationsRacine },
+        { nom: "ppt/presentation.xml", contenu: presentation }, { nom: "ppt/_rels/presentation.xml.rels", contenu: relationsPresentation },
+        { nom: "ppt/slides/slide1.xml", contenu: slide }, { nom: "ppt/slides/_rels/slide1.xml.rels", contenu: relationsSlide },
+        { nom: "ppt/slideMasters/slideMaster1.xml", contenu: master }, { nom: "ppt/slideMasters/_rels/slideMaster1.xml.rels", contenu: relationsMaster },
+        { nom: "ppt/slideLayouts/slideLayout1.xml", contenu: layout }, { nom: "ppt/slideLayouts/_rels/slideLayout1.xml.rels", contenu: relationsLayout },
+        { nom: "ppt/theme/theme1.xml", contenu: themePPTX() }, { nom: "ppt/media/image1.png", contenu: imageEngagement },
+        { nom: "ppt/media/image2.png", contenu: imageAudience }, { nom: "docProps/core.xml", contenu: core }, { nom: "docProps/app.xml", contenu: app }
+      ]);
+    }
+
+    async function exporterPowerPoint() {
+      const bouton = $("exporter-powerpoint");
+      const compteUrl = etat.analyseCompte;
+      const synthese = syntheseAudienceCompte(compteUrl);
+      if (!compteUrl || !synthese.releves.length) {
+        annonce("Ajoutez au moins un relevé administrateur et choisissez un compte avant d’exporter la slide PowerPoint.", "erreur");
+        return;
+      }
+      bouton.disabled = true;
+      const ancienTexte = bouton.textContent;
+      bouton.textContent = "Création de la slide PowerPoint…";
+      try {
+        const compte = etat.donnees.comptes.find(element => element.url === compteUrl);
+        const svgEngagement = svgTendanceExport(synthese.releves, "engagement", "Taux d’engagement (%)");
+        const svgAudience = svgTendanceExport(synthese.releves, "abonnes", "Audience administrateur (abonnés)");
+        const [imageEngagement, imageAudience] = await Promise.all([svgVersPng(svgEngagement), svgVersPng(svgAudience)]);
+        const presentation = creerPresentationPPTX(imageEngagement, imageAudience, compte, synthese);
+        const nomFichier = "tendances-" + (compte ? compte.compte : synthese.releves[0].compte).replace(/[^a-z0-9_-]+/gi, "-") + "-" + dateFichier() + ".pptx";
+        telechargerFichier(presentation, "application/vnd.openxmlformats-officedocument.presentationml.presentation", nomFichier);
+        annonce("Slide PowerPoint téléchargée avec les tendances d’engagement et d’audience pour « " + (compte ? compte.compte : synthese.releves[0].compte) + " ».");
+      } catch (erreur) {
+        annonce("La slide PowerPoint n’a pas pu être créée : " + erreur.message, "erreur");
+      } finally {
+        bouton.disabled = false;
+        bouton.textContent = ancienTexte;
+      }
     }
 
     // IMPORT ET EXPORT : aucun remplacement ne survient sans validation et aperçu préalable.
@@ -2961,6 +3445,7 @@
       $("reinitialiser").addEventListener("click", reinitialiserDonnees);
       $("exporter-json").addEventListener("click", exporterJSON);
       $("exporter-csv").addEventListener("click", exporterCSV);
+      $("exporter-excel-consolide").addEventListener("click", exporterExcelConsolide);
       $("telecharger-html").addEventListener("click", exporterCopieHTML);
       $("import-fichier").addEventListener("change", importerFichier);
       $("confirmer-import").addEventListener("click", confirmerImport);
