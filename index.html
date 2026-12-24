@@ -88,6 +88,24 @@
     .legende-plateformes li { display: grid; grid-template-columns: 1rem 1fr auto; gap: 0.5rem; align-items: center; font-size: 0.88rem; }
     .pastille { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 50%; }
     .total-publications { margin: 0.5rem 0; font-size: 1.05rem; font-weight: 700; }
+    .panneau { min-width: 0; }
+    .tableur-defilant { max-width: 100%; max-height: 34rem; overflow: auto; border: 1px solid var(--bordure); }
+    .aide-defilement { display: none; }
+    .tableur-admin { min-width: 1420px; font-size: 0.8rem; }
+    .tableur-admin th { position: sticky; top: 0; z-index: 2; }
+    .tableur-admin td { min-width: 92px; padding: 0.45rem; }
+    .tableur-admin td.compte-admin { min-width: 230px; }
+    .tableur-admin td.periode-admin { min-width: 145px; }
+    .tableur-admin input, .tableur-admin select { min-width: 88px; min-height: 40px; padding: 0.4rem; background: #fffbeb; font-size: 0.8rem; }
+    .tableur-admin .compte-admin select { min-width: 220px; }
+    .tableur-admin .periode-admin input { min-width: 135px; }
+    .tableur-admin .calcule { background: #f0fdf4; color: #14532d; font-weight: 700; white-space: nowrap; }
+    .tableur-admin .erreur-cellule { display: block; max-width: 150px; color: var(--danger); font-size: 0.72rem; }
+    .controles-analyse { display: grid; grid-template-columns: minmax(220px, 2fr) minmax(180px, 1fr); gap: 0.8rem; align-items: end; }
+    .controles-analyse label { display: block; margin-bottom: 0.3rem; font-weight: 700; }
+    .resume-admin { display: flex; flex-wrap: wrap; gap: 0.8rem 1.5rem; margin: 0.8rem 0; padding: 0.8rem; background: #f9fafb; }
+    .resume-admin strong { display: block; font-size: 1.25rem; }
+    .ligne-admin-modifiee { background: #fff7ed; }
     .tableau-defilant { max-height: 36rem; overflow: auto; border: 1px solid var(--bordure); }
     table { width: 100%; min-width: 1180px; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 0.65rem; border-bottom: 1px solid #e5e7eb; text-align: left; vertical-align: top; }
@@ -117,7 +135,7 @@
       .conteneur { padding: 0.75rem; }
       button, .actions-ligne button, .filtres-operateurs button { min-height: 44px; }
       .panneau, .carte { padding: 0.85rem; }
-      .grille-2, .grille-cartes, .grille-formulaire, .filtres { grid-template-columns: 1fr; }
+      .grille-2, .grille-cartes, .grille-formulaire, .filtres, .controles-analyse { grid-template-columns: 1fr; }
       .champ.large { grid-column: auto; }
       .tableau-defilant { display: none; }
       #cartes-mobiles { display: grid; gap: 0.75rem; }
@@ -131,6 +149,7 @@
       .filtres-operateurs { display: grid; grid-template-columns: 1fr; }
       .filtres-operateurs button { width: 100%; border-radius: 0.45rem; }
       .apercu { overflow-x: auto; }
+      .aide-defilement { display: block; }
     }
     @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   </style>
@@ -146,7 +165,7 @@
     </header>
     <section class="panneau avertissement" aria-labelledby="titre-limite">
       <h2 id="titre-limite">Limite méthodologique importante</h2>
-      <p>Les plateformes ne publient pas les statistiques de publication et d’engagement sur une période donnée. Les impressions, la portée, les réactions, commentaires et partages agrégés sont réservés aux administrateurs des comptes. Les graphiques chiffrés utilisent uniquement les audiences publiques. Les comptes sans compteur public restent visibles dans les filtres et le tableau, avec la mention « Non publique » ou « Non affiché », et ne sont pas intégrés aux sommes ou aux graphiques.</p>
+      <p>Les plateformes ne publient pas les statistiques de publication et d’engagement sur une période donnée. Les impressions, la portée, les réactions, commentaires et partages agrégés sont réservés aux administrateurs des comptes. Les graphiques chiffrés utilisent uniquement les audiences publiques. Les comptes sans compteur public restent visibles dans les filtres et le tableau, avec la mention « Non publique » ou « Non affiché », et ne sont pas intégrés aux sommes ou aux graphiques. Les statistiques réservées aux administrateurs peuvent être saisies dans la section dédiée, puis conservées localement pour les analyses de tendances.</p>
     </section>
     <div class="grille-2">
       <section class="panneau" aria-labelledby="titre-antennes">
@@ -236,9 +255,44 @@
       <div id="cartes-mobiles"></div>
       <p id="aucun-resultat" class="vide" hidden="">Aucun compte ne correspond aux filtres actuels.</p>
     </section>
+    <section class="panneau" aria-labelledby="titre-admin">
+      <h2 id="titre-admin">Saisie administrateur — publications et engagement</h2>
+      <p class="discret">Saisissez directement les statistiques obtenues dans les outils administrateurs des plateformes, une ligne par compte et par mois. Aucune donnée administrative n’est préremplie ou reconstituée.</p>
+      <div class="actions">
+        <button id="ajouter-releve" type="button">Ajouter une ligne</button>
+        <button id="enregistrer-releves" type="button" class="primaire">Enregistrer les relevés</button>
+        <button id="exporter-releves-csv" type="button">Exporter les relevés CSV</button>
+      </div>
+      <p id="etat-releves" class="petit discret">Les changements valides sont enregistrés automatiquement dans ce navigateur. Le bouton permet aussi de tout valider et enregistrer.</p>
+      <p id="confirmation-releves" class="sauvegarde" role="status" aria-live="polite"></p>
+      <p class="petit discret aide-defilement">Sur téléphone, faites défiler horizontalement le tableau pour atteindre toutes les colonnes et les calculs.</p>
+      <div class="tableur-defilant">
+        <table class="tableur-admin">
+          <thead><tr><th scope="col">Compte *</th><th scope="col">Mois *</th><th scope="col">Publications</th><th scope="col">Impressions</th><th scope="col">Portée</th><th scope="col">Réactions</th><th scope="col">Commentaires</th><th scope="col">Partages</th><th scope="col">Abonnés</th><th scope="col">Interactions calculées</th><th scope="col">Taux d’engagement calculé</th><th scope="col">Moyenne / publication calculée</th><th scope="col">Actions</th></tr></thead>
+          <tbody id="corps-releves"></tbody>
+        </table>
+      </div>
+      <p id="aucun-releve" class="vide">Aucun relevé administrateur enregistré. Cliquez sur « Ajouter une ligne » pour commencer.</p>
+      <p class="petit discret">Interactions = réactions + commentaires + partages, uniquement si ces trois valeurs sont saisies. Taux d’engagement = interactions / portée × 100. Moyenne = interactions / publications. Les cellules laissées vides ne sont jamais remplacées par zéro. Les exports reprennent les relevés enregistrés, pas les cellules en cours de modification.</p>
+    </section>
+    <section class="panneau" aria-labelledby="titre-analyses">
+      <h2 id="titre-analyses">Analyses et tendances des relevés administrateur</h2>
+      <div class="resume-admin" aria-label="Synthèse des relevés administrateur">
+        <div><span class="petit discret">Relevés enregistrés</span><strong id="stat-releves">0</strong></div>
+        <div><span class="petit discret">Comptes suivis</span><strong id="stat-comptes-suivis">0</strong></div>
+        <div><span class="petit discret">Publications saisies</span><strong id="stat-publications-admin">0</strong></div>
+        <div><span class="petit discret">Dernière période</span><strong id="stat-derniere-periode">Non affiché</strong></div>
+      </div>
+      <div class="controles-analyse">
+        <div><label for="analyse-compte">Compte à analyser</label><select id="analyse-compte"></select></div>
+        <div><label for="analyse-metrique">Indicateur à visualiser</label><select id="analyse-metrique"><option value="publications">Publications</option><option value="impressions">Impressions</option><option value="portee">Portée</option><option value="reactions">Réactions</option><option value="commentaires">Commentaires</option><option value="partages">Partages</option><option value="abonnes">Abonnés</option><option value="engagement">Taux d’engagement (%)</option></select></div>
+      </div>
+      <p id="description-tendance" class="petit discret">Les tendances utiliseront uniquement les valeurs administrateur enregistrées. Les valeurs absentes resteront visibles comme des interruptions, jamais comme des zéros.</p>
+      <div id="graphique-tendance" class="graphique"></div>
+    </section>
     <section class="panneau" aria-labelledby="titre-transfert">
       <h2 id="titre-transfert">Sauvegarde et transfert</h2>
-      <p class="discret">Les exports contiennent tous les comptes, y compris ceux masqués par les filtres.</p>
+      <p class="discret">Les exports JSON et HTML contiennent tous les comptes et les relevés administrateur enregistrés, y compris ceux masqués par les filtres.</p>
       <div class="actions">
         <button id="exporter-json" type="button">Exporter une sauvegarde JSON</button>
         <button id="exporter-csv" type="button">Exporter CSV UTF-8 pour Excel français</button>
@@ -262,19 +316,21 @@
         <li>Ouvrir ce fichier <strong>index.html</strong> par double-clic dans un navigateur récent.</li>
         <li>Consulter les comptes, puis utiliser la recherche et les filtres si nécessaire.</li>
         <li>Cliquer sur « Modifier les données » pour activer le mode édition, puis ajouter, modifier ou supprimer un compte.</li>
-        <li>Télécharger une copie HTML à jour ou une sauvegarde JSON. Le CSV sert à consulter les données dans Excel.</li>
+        <li>Dans « Saisie administrateur », ajouter une ligne par compte et par mois, remplir les statistiques obtenues dans les outils administrateurs, puis enregistrer. Les changements valides sont aussi sauvegardés automatiquement.</li>
+        <li>Consulter les calculs et choisir un compte et un indicateur dans « Analyses et tendances ».</li>
+        <li>Télécharger une copie HTML à jour ou une sauvegarde JSON. Les CSV permettent de consulter les comptes ou les relevés dans Excel.</li>
         <li>Transférer ce fichier par courriel, clé USB ou service de partage, puis l’ouvrir sur l’autre appareil.</li>
       </ol>
-      <p class="note-locale">Le <strong>localStorage</strong> est propre à chaque navigateur et à chaque appareil. Les modifications ne se synchronisent pas automatiquement et ne modifient pas le classeur Excel. Pour les transférer, il faut utiliser la copie HTML à jour ou le fichier JSON. Le classeur Excel n’est pas nécessaire au fonctionnement de cette application.</p>
+      <p class="note-locale">Le <strong>localStorage</strong> conserve les comptes et les relevés administrateur dans ce navigateur et sur cet appareil. Les modifications ne se synchronisent pas automatiquement. Pour les transférer, il faut utiliser la copie HTML à jour ou le fichier JSON. Aucun classeur Excel n’est nécessaire pour saisir les statistiques dans l’interface ou pour consulter les analyses.</p>
     </section>
     <section class="panneau" aria-labelledby="titre-tendances">
-      <h2 id="titre-tendances">Pour obtenir les tendances de publication et d’engagement</h2>
+      <h2 id="titre-tendances">Méthode pour alimenter les tendances</h2>
       <ol>
-        <li>Exporter les statistiques du 1er septembre au 24 décembre 2026 pour chaque compte, depuis les outils administrateurs des plateformes.</li>
-        <li>Reporter les volumes dans les cellules jaunes de l’onglet « Publications et engagement » du classeur : publications, impressions, réactions, commentaires, partages et abonnés.</li>
-        <li>Les taux d’engagement et les moyennes par publication se calculent alors automatiquement ; ce tableau de bord pourra être alimenté avec ces séries mensuelles pour faire apparaître les tendances.</li>
+        <li>Dans les outils administrateurs de chaque plateforme, relever les statistiques de la période choisie, à partir du 1er septembre 2026 pour le corpus initial.</li>
+        <li>Reporter ces valeurs dans le tableau « Saisie administrateur » de la présente interface : publications, impressions, portée, réactions, commentaires, partages et abonnés.</li>
+        <li>Enregistrer les relevés. Les interactions, les taux d’engagement, les moyennes par publication et les graphiques de tendances se calculent alors à partir des seules valeurs saisies.</li>
       </ol>
-      <p class="petit discret">Cette rubrique décrit la méthode du corpus initial. Aucun classeur n’est requis pour utiliser le présent fichier.</p>
+      <p class="petit discret">Les relevés administrateur sont distincts des audiences publiques initiales. Ils sont conservés localement et inclus dans les copies HTML et les sauvegardes JSON.</p>
     </section>
     <footer>Sources initiales : pages publiques des comptes et sites institutionnels, consultés le 24 décembre 2026. Les profils de Philippe Lalliot, Charles Thépaut et Catherine Bonnaud sont des profils professionnels publics. Les valeurs arrondies et les relevés divergents sont signalés dans le champ « Statut ». Aucun historique n’est reconstitué.</footer>
   </main>
@@ -902,7 +958,8 @@
       "publications": null,
       "statut": "Compte identifié"
     }
-  ]
+  ],
+  "relevesAdmin": []
 }
   </script>
   <!-- DEBUT_DONNEES -->
@@ -1529,7 +1586,8 @@
       "publications": null,
       "statut": "Compte identifié"
     }
-  ]
+  ],
+  "relevesAdmin": []
 }
   </script>
   <!-- FIN_DONNEES -->
@@ -1567,6 +1625,11 @@
       edition: false,
       indexEdition: null,
       importEnAttente: null,
+      relevesBrouillon: null,
+      relevesModifies: false,
+      adminEvenementsAssocies: false,
+      analyseCompte: "",
+      analyseMetrique: "publications",
       avertissementChargement: ""
     };
 
@@ -1834,6 +1897,7 @@
       afficherSynthese(filtres);
       dessinerGraphiques(filtres);
       afficherTableau(filtres);
+      if (reconstruireFiltres && typeof actualiserInterfaceAdmin === "function") actualiserInterfaceAdmin(false);
     }
 
     // GRAPHIQUES : uniquement du SVG natif, sans bibliothèque ni ressource distante.
@@ -2047,7 +2111,7 @@
       actualiserAffichage(false);
     }
     function reinitialiserDonnees() {
-      const premiere = window.confirm("Réinitialiser toutes les données ? Vos modifications locales seront remplacées par les 54 comptes initiaux.");
+      const premiere = window.confirm("Réinitialiser toutes les données ? Les 54 comptes initiaux seront restaurés et les relevés administrateur effacés.");
       if (!premiere) return;
       const seconde = window.confirm("Confirmez-vous une seconde fois la réinitialisation complète ?");
       if (!seconde) return;
@@ -2062,10 +2126,529 @@
       etat.echelleLog = false;
       etat.edition = false;
       etat.indexEdition = null;
+      etat.relevesBrouillon = null;
+      etat.relevesModifies = false;
       annulerImport();
       marquerModification();
       actualiserAffichage(true);
-      annonce("Réinitialisation effectuée : les " + etat.donnees.comptes.length + " comptes initiaux ont été restaurés.");
+      annonce("Réinitialisation effectuée : les " + etat.donnees.comptes.length + " comptes initiaux ont été restaurés et les relevés administrateur ont été effacés.");
+    }
+
+    // RELEVÉS ADMINISTRATEUR : tableau de saisie intégré, calculs et sauvegarde locale.
+    const CHAMPS_METRIQUES_ADMIN = ["publications", "impressions", "portee", "reactions", "commentaires", "partages", "abonnes"];
+    const NOMS_METRIQUES_ADMIN = {
+      publications: "Publications",
+      impressions: "Impressions",
+      portee: "Portée",
+      reactions: "Réactions",
+      commentaires: "Commentaires",
+      partages: "Partages",
+      abonnes: "Abonnés",
+      engagement: "Taux d’engagement"
+    };
+
+    function periodeValide(valeur) {
+      return typeof valeur === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(valeur);
+    }
+
+    function formatPeriode(valeur) {
+      if (!periodeValide(valeur)) return "Non affiché";
+      const [annee, mois] = valeur.split("-").map(Number);
+      return new Intl.DateTimeFormat("fr-FR", { month: "short", year: "numeric", timeZone: "UTC" })
+        .format(new Date(Date.UTC(annee, mois - 1, 1)));
+    }
+
+    function genererIdReleve() {
+      return "releve-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function nouveauReleveVide() {
+      const releve = { id: genererIdReleve(), compteUrl: "", compte: "", periode: "", modifieLe: null };
+      CHAMPS_METRIQUES_ADMIN.forEach(champ => { releve[champ] = null; });
+      return releve;
+    }
+
+    function valeurNumeriqueAdmin(valeur) {
+      if (typeof valeur === "number") return nombreValide(valeur) ? valeur : null;
+      if (typeof valeur !== "string" || valeur.trim() === "") return null;
+      const nombre = Number(valeur);
+      return nombreValide(nombre) ? nombre : null;
+    }
+
+    function validerReleveAdmin(releve) {
+      const erreurs = {};
+      const normalise = {
+        id: typeof releve.id === "string" && releve.id ? releve.id : genererIdReleve(),
+        compteUrl: typeof releve.compteUrl === "string" ? releve.compteUrl.trim() : "",
+        compte: typeof releve.compte === "string" ? releve.compte.trim() : "",
+        periode: typeof releve.periode === "string" ? releve.periode : "",
+        modifieLe: typeof releve.modifieLe === "string" ? releve.modifieLe : null
+      };
+      if (!normalise.compteUrl) erreurs.compteUrl = "Choisissez un compte.";
+      else if (!urlValide(normalise.compteUrl)) erreurs.compteUrl = "L’URL du compte est invalide.";
+      if (!normalise.compte) erreurs.compteUrl = "Le nom du compte est obligatoire.";
+      if (!periodeValide(normalise.periode)) erreurs.periode = "Choisissez un mois valide.";
+      CHAMPS_METRIQUES_ADMIN.forEach(champ => {
+        const brut = releve[champ];
+        if (brut === null || brut === undefined || brut === "") {
+          normalise[champ] = null;
+          return;
+        }
+        const nombre = valeurNumeriqueAdmin(brut);
+        if (nombre === null) erreurs[champ] = "Saisissez un nombre entier positif ou nul, ou laissez vide.";
+        else normalise[champ] = nombre;
+      });
+      return { erreurs, releve: normalise };
+    }
+
+    function validerBrouillonAdmin() {
+      const erreurs = {};
+      const releves = [];
+      const clefs = new Set();
+      (etat.relevesBrouillon || []).forEach(releve => {
+        const verification = validerReleveAdmin(releve);
+        const erreurLigne = { champs: verification.erreurs, general: "" };
+        const cle = verification.releve.compteUrl + "|" + verification.releve.periode;
+        if (verification.releve.compteUrl && verification.releve.periode) {
+          if (clefs.has(cle)) erreurLigne.general = "Un relevé existe déjà pour ce compte et ce mois.";
+          clefs.add(cle);
+        }
+        if (Object.keys(erreurLigne.champs).length || erreurLigne.general) erreurs[releve.id] = erreurLigne;
+        releves.push(verification.releve);
+      });
+      return { erreurs, releves, valide: Object.keys(erreurs).length === 0 };
+    }
+
+    function validerRelevesAdminImport(valeur) {
+      if (!Array.isArray(valeur)) return { erreurs: ["La liste des relevés administrateur est invalide."], releves: [] };
+      const erreurs = [];
+      const releves = [];
+      const ids = new Set();
+      const clefs = new Set();
+      if (valeur.length > 100000) erreurs.push("Le nombre de relevés administrateur dépasse la limite de 100 000.");
+      valeur.forEach((brut, index) => {
+        const prefixe = "Relevé " + (index + 1) + " : ";
+        if (!brut || typeof brut !== "object" || Array.isArray(brut)) {
+          erreurs.push(prefixe + "structure invalide.");
+          return;
+        }
+        const candidat = { ...brut, id: typeof brut.id === "string" && brut.id ? brut.id : "releve-import-" + (index + 1) };
+        const verification = validerReleveAdmin(candidat);
+        Object.values(verification.erreurs).forEach(message => erreurs.push(prefixe + message));
+        if (ids.has(candidat.id)) erreurs.push(prefixe + "identifiant de ligne dupliqué.");
+        ids.add(candidat.id);
+        const cle = verification.releve.compteUrl + "|" + verification.releve.periode;
+        if (verification.releve.compteUrl && verification.releve.periode) {
+          if (clefs.has(cle)) erreurs.push(prefixe + "compte et mois déjà présents dans une autre ligne.");
+          clefs.add(cle);
+        }
+        releves.push(verification.releve);
+      });
+      return { erreurs, releves };
+    }
+
+    function calculsReleve(releve) {
+      const reactions = valeurNumeriqueAdmin(releve.reactions);
+      const commentaires = valeurNumeriqueAdmin(releve.commentaires);
+      const partages = valeurNumeriqueAdmin(releve.partages);
+      const interactions = reactions !== null && commentaires !== null && partages !== null
+        ? reactions + commentaires + partages
+        : null;
+      const portee = valeurNumeriqueAdmin(releve.portee);
+      const publications = valeurNumeriqueAdmin(releve.publications);
+      const engagement = interactions !== null && portee !== null && portee > 0 ? interactions / portee * 100 : null;
+      const moyenne = interactions !== null && publications !== null && publications > 0 ? interactions / publications : null;
+      return { interactions, engagement, moyenne };
+    }
+
+    function formatDecimal(valeur) {
+      return new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 2 }).format(valeur);
+    }
+
+    function formatCalcul(valeur, pourcentage = false) {
+      if (valeur === null) return "Non calculé";
+      return formatDecimal(valeur) + (pourcentage ? " %" : "");
+    }
+
+    function trouverLigneAdmin(id) {
+      return Array.from(document.querySelectorAll("#corps-releves tr[data-id]"))
+        .find(ligne => ligne.dataset.id === id);
+    }
+
+    function afficherErreursAdmin(resultat) {
+      document.querySelectorAll("#corps-releves [data-erreur-champ], #corps-releves [data-erreur-general]")
+        .forEach(element => { element.textContent = ""; });
+      document.querySelectorAll("#corps-releves [aria-invalid]").forEach(element => element.removeAttribute("aria-invalid"));
+      Object.entries(resultat.erreurs || {}).forEach(([id, erreur]) => {
+        const ligne = trouverLigneAdmin(id);
+        if (!ligne) return;
+        const general = ligne.querySelector("[data-erreur-general]");
+        if (general) general.textContent = erreur.general || "";
+        Object.entries(erreur.champs || {}).forEach(([champ, message]) => {
+          const zone = ligne.querySelector("[data-erreur-champ='" + champ + "']");
+          const input = ligne.querySelector("[data-champ='" + champ + "']");
+          if (zone) zone.textContent = message;
+          if (input) input.setAttribute("aria-invalid", "true");
+        });
+      });
+    }
+
+    function creerChampAdmin(releve, index, champ, type = "number") {
+      const cellule = document.createElement("td");
+      const input = document.createElement("input");
+      input.type = type;
+      input.dataset.champ = champ;
+      input.dataset.index = String(index);
+      input.setAttribute("aria-label", (NOMS_METRIQUES_ADMIN[champ] || "Mois") + ", ligne " + (index + 1));
+      if (type === "number") {
+        input.min = "0";
+        input.step = "1";
+        input.inputMode = "numeric";
+      }
+      const valeur = releve[champ];
+      input.value = valeur === null || valeur === undefined ? "" : String(valeur);
+      cellule.appendChild(input);
+      const erreur = document.createElement("span");
+      erreur.className = "erreur-cellule";
+      erreur.dataset.erreurChamp = champ;
+      cellule.appendChild(erreur);
+      return cellule;
+    }
+
+    function creerSelectCompteAdmin(releve, index) {
+      const cellule = document.createElement("td");
+      cellule.className = "compte-admin";
+      const select = document.createElement("select");
+      select.dataset.champ = "compteUrl";
+      select.dataset.index = String(index);
+      select.setAttribute("aria-label", "Compte, ligne " + (index + 1));
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choisir un compte…";
+      select.appendChild(placeholder);
+      const urls = new Set();
+      etat.donnees.comptes.forEach(compte => {
+        urls.add(compte.url);
+        const option = document.createElement("option");
+        option.value = compte.url;
+        option.dataset.compte = compte.compte;
+        option.textContent = compte.compte + " — " + compte.plateforme + " — " + compte.ville;
+        select.appendChild(option);
+      });
+      if (releve.compteUrl && !urls.has(releve.compteUrl)) {
+        const option = document.createElement("option");
+        option.value = releve.compteUrl;
+        option.dataset.compte = releve.compte;
+        option.textContent = releve.compte + " — compte absent du corpus actuel";
+        select.appendChild(option);
+      }
+      select.value = releve.compteUrl;
+      cellule.appendChild(select);
+      const erreur = document.createElement("span");
+      erreur.className = "erreur-cellule";
+      erreur.dataset.erreurChamp = "compteUrl";
+      cellule.appendChild(erreur);
+      return cellule;
+    }
+
+    function afficherTableauAdmin() {
+      const corps = $("corps-releves");
+      corps.textContent = "";
+      const brouillon = etat.relevesBrouillon || [];
+      brouillon.forEach((releve, index) => {
+        const ligne = document.createElement("tr");
+        ligne.dataset.id = releve.id;
+        ligne.dataset.index = String(index);
+        ligne.appendChild(creerSelectCompteAdmin(releve, index));
+        const periode = creerChampAdmin(releve, index, "periode", "month");
+        periode.className = "periode-admin";
+        ligne.appendChild(periode);
+        CHAMPS_METRIQUES_ADMIN.forEach(champ => ligne.appendChild(creerChampAdmin(releve, index, champ)));
+        const calculs = calculsReleve(releve);
+        [["interactions", formatCalcul(calculs.interactions)], ["engagement", formatCalcul(calculs.engagement, true)], ["moyenne", formatCalcul(calculs.moyenne)]].forEach(([champ, valeur]) => {
+          const cellule = ajouterTexte(ligne, "td", valeur, "calcule");
+          cellule.dataset.calc = champ;
+        });
+        const actions = document.createElement("td");
+        const supprimer = ajouterTexte(actions, "button", "Supprimer", "danger");
+        supprimer.type = "button";
+        supprimer.dataset.action = "supprimer-releve";
+        supprimer.dataset.index = String(index);
+        supprimer.setAttribute("aria-label", "Supprimer la ligne " + (index + 1));
+        const erreur = document.createElement("p");
+        erreur.className = "erreur-cellule";
+        erreur.dataset.erreurGeneral = "true";
+        actions.appendChild(erreur);
+        ligne.appendChild(actions);
+        corps.appendChild(ligne);
+      });
+      $("aucun-releve").hidden = brouillon.length !== 0;
+      $("etat-releves").textContent = etat.relevesModifies
+        ? "Des modifications ne sont pas encore enregistrées. Corrigez les erreurs éventuelles ou cliquez sur « Enregistrer les relevés »."
+        : "Les changements valides sont enregistrés automatiquement dans ce navigateur. Le bouton permet aussi de tout valider et enregistrer.";
+    }
+
+    function mettreAJourCalculesLigne(index) {
+      const releve = etat.relevesBrouillon[index];
+      const ligne = Array.from(document.querySelectorAll("#corps-releves tr[data-index]"))
+        .find(element => Number(element.dataset.index) === index);
+      if (!releve || !ligne) return;
+      const calculs = calculsReleve(releve);
+      const valeurs = { interactions: formatCalcul(calculs.interactions), engagement: formatCalcul(calculs.engagement, true), moyenne: formatCalcul(calculs.moyenne) };
+      Object.entries(valeurs).forEach(([champ, valeur]) => {
+        const cellule = ligne.querySelector("[data-calc='" + champ + "']");
+        if (cellule) cellule.textContent = valeur;
+      });
+    }
+
+    function modifierCelluleAdmin(evenement) {
+      const cible = evenement.target;
+      if (!cible.dataset || !cible.dataset.champ) return;
+      const index = Number(cible.dataset.index);
+      const releve = etat.relevesBrouillon[index];
+      if (!releve) return;
+      const champ = cible.dataset.champ;
+      if (champ === "compteUrl") {
+        releve.compteUrl = cible.value;
+        const compte = etat.donnees.comptes.find(element => element.url === cible.value);
+        releve.compte = compte ? compte.compte : (cible.selectedOptions[0] ? cible.selectedOptions[0].dataset.compte || "" : "");
+      } else if (CHAMPS_METRIQUES_ADMIN.includes(champ)) {
+        releve[champ] = cible.value === "" ? null : cible.value;
+      } else {
+        releve[champ] = cible.value;
+      }
+      etat.relevesModifies = true;
+      mettreAJourCalculesLigne(index);
+      const ligne = trouverLigneAdmin(releve.id);
+      if (ligne) {
+        const erreur = ligne.querySelector("[data-erreur-champ='" + champ + "']");
+        if (erreur) erreur.textContent = "";
+        cible.removeAttribute("aria-invalid");
+      }
+      $("etat-releves").textContent = "Modification en cours : elle sera enregistrée si la ligne et les autres lignes sont valides.";
+      $("confirmation-releves").textContent = "";
+    }
+
+    function ajouterLigneAdmin() {
+      if (!etat.relevesBrouillon) etat.relevesBrouillon = copieProfonde(etat.donnees.relevesAdmin || []);
+      etat.relevesBrouillon.push(nouveauReleveVide());
+      etat.relevesModifies = true;
+      afficherTableauAdmin();
+      const lignes = document.querySelectorAll("#corps-releves tr[data-id]");
+      const derniere = lignes[lignes.length - 1];
+      if (derniere) {
+        const select = derniere.querySelector("select[data-champ='compteUrl']");
+        if (select) select.focus();
+      }
+    }
+
+    function supprimerLigneAdmin(index) {
+      const releve = etat.relevesBrouillon[index];
+      if (!releve) return;
+      if (!window.confirm("Supprimer cette ligne de relevé administrateur ?")) return;
+      etat.relevesBrouillon.splice(index, 1);
+      etat.relevesModifies = true;
+      afficherTableauAdmin();
+      enregistrerRelevesAdmin(true);
+    }
+
+    function enregistrerRelevesAdmin(automatique = false) {
+      const verification = validerBrouillonAdmin();
+      afficherErreursAdmin(verification);
+      if (!verification.valide) {
+        etat.relevesModifies = true;
+        $("etat-releves").textContent = "Des erreurs empêchent l’enregistrement. Les messages sont affichés dans les cellules concernées.";
+        $("confirmation-releves").textContent = "";
+        if (!automatique) annonce("Les relevés administrateur n’ont pas été enregistrés : corrigez les erreurs signalées.", "erreur");
+        return false;
+      }
+      const horodatage = new Date().toISOString();
+      const releves = verification.releves.map(releve => ({ ...releve, modifieLe: horodatage }));
+      etat.donnees.relevesAdmin = copieProfonde(releves);
+      etat.relevesBrouillon = copieProfonde(releves);
+      etat.relevesModifies = false;
+      marquerModification();
+      construireSelecteursAdmin();
+      afficherSyntheseAdmin();
+      dessinerTendanceAdmin();
+      $("etat-releves").textContent = "Tous les relevés sont enregistrés localement. Les analyses sont actualisées.";
+      $("confirmation-releves").textContent = releves.length + " relevé" + (releves.length > 1 ? "s" : "") + " administrateur" + (releves.length > 1 ? "s" : "") + " enregistré" + (releves.length > 1 ? "s" : "") + " à " + new Date().toLocaleTimeString("fr-FR") + ".";
+      if (!automatique) {
+        afficherTableauAdmin();
+        annonce(releves.length + " relevé" + (releves.length > 1 ? "s" : "") + " administrateur enregistré" + (releves.length > 1 ? "s" : "") + " localement. Les tendances ont été actualisées.");
+      }
+      return true;
+    }
+
+    function construireSelecteursAdmin() {
+      const select = $("analyse-compte");
+      const precedent = etat.analyseCompte;
+      select.textContent = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choisir un compte…";
+      select.appendChild(placeholder);
+      const comptes = new Map();
+      etat.donnees.comptes.forEach(compte => comptes.set(compte.url, compte));
+      (etat.donnees.relevesAdmin || []).forEach(releve => {
+        if (!comptes.has(releve.compteUrl)) comptes.set(releve.compteUrl, { url: releve.compteUrl, compte: releve.compte, plateforme: "archive", ville: "" });
+      });
+      comptes.forEach(compte => {
+        const option = document.createElement("option");
+        option.value = compte.url;
+        option.textContent = compte.compte + (compte.plateforme ? " — " + compte.plateforme : "");
+        select.appendChild(option);
+      });
+      if (!comptes.has(precedent)) {
+        const premiersReleves = etat.donnees.relevesAdmin || [];
+        etat.analyseCompte = premiersReleves.length ? premiersReleves[0].compteUrl : "";
+      }
+      select.value = etat.analyseCompte;
+      $("analyse-metrique").value = etat.analyseMetrique;
+    }
+
+    function afficherSyntheseAdmin() {
+      const releves = etat.donnees.relevesAdmin || [];
+      const publications = releves.reduce((somme, releve) => somme + (valeurNumeriqueAdmin(releve.publications) || 0), 0);
+      const periodes = releves.map(releve => releve.periode).filter(periodeValide).sort();
+      $("stat-releves").textContent = formatNombre(releves.length);
+      $("stat-comptes-suivis").textContent = formatNombre(new Set(releves.map(releve => releve.compteUrl)).size);
+      $("stat-publications-admin").textContent = formatNombre(publications);
+      $("stat-derniere-periode").textContent = periodes.length ? formatPeriode(periodes[periodes.length - 1]) : "Non affiché";
+    }
+
+    function valeurTendance(releve, metrique) {
+      if (metrique === "engagement") return calculsReleve(releve).engagement;
+      return valeurNumeriqueAdmin(releve[metrique]);
+    }
+
+    function dessinerTendanceAdmin() {
+      const conteneur = $("graphique-tendance");
+      const metrique = etat.analyseMetrique;
+      const compteUrl = etat.analyseCompte;
+      if (!compteUrl) {
+        messageGraphiqueVide(conteneur, "Ajoutez un relevé administrateur ou choisissez un compte à analyser.");
+        return;
+      }
+      const releves = (etat.donnees.relevesAdmin || [])
+        .filter(releve => releve.compteUrl === compteUrl)
+        .sort((a, b) => a.periode.localeCompare(b.periode));
+      if (!releves.length) {
+        messageGraphiqueVide(conteneur, "Aucun relevé administrateur enregistré pour ce compte.");
+        return;
+      }
+      const points = releves.map((releve, index) => ({ releve, index, valeur: valeurTendance(releve, metrique) }));
+      const valeurs = points.filter(point => point.valeur !== null).map(point => point.valeur);
+      if (!valeurs.length) {
+        messageGraphiqueVide(conteneur, "Aucune valeur saisie pour " + NOMS_METRIQUES_ADMIN[metrique].toLocaleLowerCase("fr-FR") + " sur ce compte.");
+        return;
+      }
+      conteneur.textContent = "";
+      const largeur = Math.max(300, Math.floor(conteneur.clientWidth || 640));
+      const hauteur = 280;
+      const gauche = largeur < 480 ? 55 : 72;
+      const droite = 22;
+      const haut = 22;
+      const bas = 58;
+      const largeurTrace = Math.max(80, largeur - gauche - droite);
+      const hauteurTrace = hauteur - haut - bas;
+      const maximum = Math.max(1, ...valeurs);
+      const svg = creerSVG("svg", { width: largeur, height: hauteur, viewBox: "0 0 " + largeur + " " + hauteur, role: "img", "aria-label": "Tendance de " + NOMS_METRIQUES_ADMIN[metrique] });
+      const xPour = index => releves.length === 1 ? gauche + largeurTrace / 2 : gauche + index / (releves.length - 1) * largeurTrace;
+      const yPour = valeur => haut + hauteurTrace - valeur / maximum * hauteurTrace;
+      [0, 0.5, 1].forEach(ratio => {
+        const y = haut + hauteurTrace - ratio * hauteurTrace;
+        svg.appendChild(creerSVG("line", { x1: gauche, y1: y, x2: gauche + largeurTrace, y2: y, stroke: "#e5e7eb", "stroke-dasharray": "3 3" }));
+        const valeur = maximum * ratio;
+        const texte = metrique === "engagement" ? formatDecimal(valeur) + " %" : formatCompact(valeur);
+        svg.appendChild(creerSVG("text", { x: gauche - 7, y: y + 4, "text-anchor": "end", "font-size": 10 }, texte));
+      });
+      const sauts = Math.max(1, Math.ceil(releves.length / 6));
+      releves.forEach((releve, index) => {
+        if (index % sauts !== 0 && index !== releves.length - 1) return;
+        svg.appendChild(creerSVG("text", { x: xPour(index), y: hauteur - 25, "text-anchor": "middle", "font-size": largeur < 480 ? 9 : 10 }, releve.periode));
+      });
+      let segment = [];
+      const tracerSegment = () => {
+        if (segment.length > 1) {
+          svg.appendChild(creerSVG("polyline", { points: segment.map(point => point.x + "," + point.y).join(" "), fill: "none", stroke: "#C2410C", "stroke-width": 3, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+        }
+        segment = [];
+      };
+      points.forEach(point => {
+        if (point.valeur === null) {
+          tracerSegment();
+          return;
+        }
+        segment.push({ x: xPour(point.index), y: yPour(point.valeur) });
+      });
+      tracerSegment();
+      points.forEach(point => {
+        if (point.valeur === null) return;
+        const x = xPour(point.index);
+        const y = yPour(point.valeur);
+        const texteValeur = metrique === "engagement" ? formatDecimal(point.valeur) + " %" : formatNombre(point.valeur);
+        const detail = formatPeriode(point.releve.periode) + " — " + NOMS_METRIQUES_ADMIN[metrique] + " : " + texteValeur;
+        const cercle = creerSVG("circle", { cx: x, cy: y, r: 5, fill: "#C2410C", stroke: "#ffffff", "stroke-width": 2, tabindex: 0, role: "img", class: "point-tendance", "aria-label": detail, "data-valeur": point.valeur, "data-periode": point.releve.periode });
+        cercle.appendChild(creerSVG("title", {}, detail));
+        svg.appendChild(cercle);
+      });
+      conteneur.appendChild(svg);
+      $("description-tendance").textContent = NOMS_METRIQUES_ADMIN[metrique] + " — " + releves.length + " période" + (releves.length > 1 ? "s" : "") + " pour ce compte. Seules les valeurs saisies sont tracées ; les absences interrompent la courbe et ne valent pas zéro.";
+    }
+
+    function exporterRelevesCSV() {
+      const releves = etat.donnees.relevesAdmin || [];
+      const entetes = ["Compte", "URL du compte", "Mois", "Publications", "Impressions", "Portée", "Réactions", "Commentaires", "Partages", "Abonnés", "Interactions calculées", "Taux d’engagement (%)", "Moyenne interactions / publication"];
+      const lignes = releves.map(releve => {
+        const calculs = calculsReleve(releve);
+        return [releve.compte, releve.compteUrl, releve.periode, ...CHAMPS_METRIQUES_ADMIN.map(champ => releve[champ]), calculs.interactions, calculs.engagement === null ? "" : String(calculs.engagement).replace(".", ","), calculs.moyenne === null ? "" : String(calculs.moyenne).replace(".", ",")];
+      });
+      const csv = "\uFEFF" + [entetes, ...lignes].map(ligne => ligne.map(celluleCSV).join(";")).join("\r\n") + "\r\n";
+      telechargerFichier(csv, "text/csv;charset=utf-8", "releves-administrateur-" + dateFichier() + ".csv");
+      annonce(releves.length + " relevé" + (releves.length > 1 ? "s" : "") + " administrateur exporté" + (releves.length > 1 ? "s" : "") + " en CSV UTF-8.");
+    }
+
+    function associerEvenementsAdmin() {
+      if (etat.adminEvenementsAssocies) return;
+      etat.adminEvenementsAssocies = true;
+      $("ajouter-releve").addEventListener("click", ajouterLigneAdmin);
+      $("enregistrer-releves").addEventListener("click", () => enregistrerRelevesAdmin(false));
+      $("exporter-releves-csv").addEventListener("click", exporterRelevesCSV);
+      $("corps-releves").addEventListener("input", modifierCelluleAdmin);
+      $("corps-releves").addEventListener("change", evenement => {
+        modifierCelluleAdmin(evenement);
+        if (evenement.target.dataset && evenement.target.dataset.champ) enregistrerRelevesAdmin(true);
+      });
+      $("corps-releves").addEventListener("click", evenement => {
+        const bouton = evenement.target.closest("button[data-action='supprimer-releve']");
+        if (bouton) supprimerLigneAdmin(Number(bouton.dataset.index));
+      });
+      $("analyse-compte").addEventListener("change", evenement => {
+        etat.analyseCompte = evenement.target.value;
+        dessinerTendanceAdmin();
+      });
+      $("analyse-metrique").addEventListener("change", evenement => {
+        etat.analyseMetrique = evenement.target.value;
+        dessinerTendanceAdmin();
+      });
+      let minuteur;
+      window.addEventListener("resize", () => {
+        clearTimeout(minuteur);
+        minuteur = setTimeout(dessinerTendanceAdmin, 150);
+      });
+    }
+
+    function actualiserInterfaceAdmin(reinitialiser = false) {
+      if (reinitialiser || etat.relevesBrouillon === null) {
+        etat.relevesBrouillon = copieProfonde(etat.donnees.relevesAdmin || []);
+        etat.relevesModifies = false;
+      }
+      associerEvenementsAdmin();
+      construireSelecteursAdmin();
+      afficherTableauAdmin();
+      afficherSyntheseAdmin();
+      dessinerTendanceAdmin();
     }
 
     // IMPORT ET EXPORT : aucun remplacement ne survient sans validation et aperçu préalable.
@@ -2089,7 +2672,7 @@
         donnees: etat.donnees
       };
       telechargerFichier(JSON.stringify(contenu, null, 2), "application/json;charset=utf-8", "comptes-publics-maroc-" + dateFichier() + ".json");
-      annonce("Sauvegarde JSON exportée avec " + etat.donnees.comptes.length + " comptes.");
+      annonce("Sauvegarde JSON exportée avec " + etat.donnees.comptes.length + " comptes et " + (etat.donnees.relevesAdmin || []).length + " relevés administrateur.");
     }
     function celluleCSV(valeur) {
       let texte = valeur === null || valeur === undefined ? "" : String(valeur);
@@ -2132,7 +2715,7 @@
       const bloc = marqueurDebut + "\n  <script id=\"donnees-initiales\" type=\"application/json\">\n" + jsonPourHTML(copie) + "\n  <\/script>\n  " + marqueurFin;
       const source = SOURCE_HTML_INITIALE.slice(0, debut) + bloc + SOURCE_HTML_INITIALE.slice(fin + marqueurFin.length);
       telechargerFichier(source, "text/html;charset=utf-8", "index.html");
-      annonce("Copie HTML à jour téléchargée avec " + copie.comptes.length + " comptes. Transférez ce seul fichier sur l’autre appareil.");
+      annonce("Copie HTML à jour téléchargée avec " + copie.comptes.length + " comptes et " + (copie.relevesAdmin || []).length + " relevés administrateur. Transférez ce seul fichier sur l’autre appareil.");
     }
 
     function validerDonneesImport(entree, base) {
@@ -2177,6 +2760,9 @@
       const consulats = brut.consulats === undefined ? base.consulats : brut.consulats;
       if (!Array.isArray(antennes) || antennes.some(valeur => typeof valeur !== "string")) erreurs.push("La liste des antennes est invalide.");
       if (!Array.isArray(consulats) || consulats.some(valeur => typeof valeur !== "string")) erreurs.push("La liste des consulats est invalide.");
+      const sourceReleves = brut.relevesAdmin === undefined ? (base.relevesAdmin || []) : brut.relevesAdmin;
+      const verificationReleves = validerRelevesAdminImport(sourceReleves);
+      erreurs.push(...verificationReleves.erreurs);
       return {
         erreurs,
         donnees: erreurs.length === 0 ? {
@@ -2186,7 +2772,8 @@
           dateReleve,
           antennes: copieProfonde(antennes),
           consulats: copieProfonde(consulats),
-          comptes
+          comptes,
+          relevesAdmin: copieProfonde(verificationReleves.releves)
         } : null
       };
     }
@@ -2274,6 +2861,7 @@
       etat.importEnAttente = donnees;
       $("confirmer-import").hidden = false;
       ajouterTexte(contenu, "p", "Validation réussie : " + donnees.comptes.length + " comptes, " + avecAudience.length + " audiences publiques, audience cumulée " + formatNombre(total) + ".");
+      ajouterTexte(contenu, "p", (donnees.relevesAdmin || []).length + " relevé(s) administrateur inclus dans cet import.");
       ajouterTexte(contenu, "p", "Les données actuelles seront remplacées uniquement si vous confirmez.", "discret");
       const tableau = document.createElement("table");
       const entete = document.createElement("thead");
@@ -2333,10 +2921,12 @@
       etat.plateforme = "Toutes";
       etat.recherche = "";
       etat.edition = false;
+      etat.relevesBrouillon = null;
+      etat.relevesModifies = false;
       annulerImport();
       marquerModification();
       actualiserAffichage(true);
-      annonce("Import confirmé : " + nombre + " comptes ont remplacé les données précédentes.");
+      annonce("Import confirmé : " + nombre + " comptes et " + (etat.donnees.relevesAdmin || []).length + " relevés administrateur ont remplacé les données précédentes.");
     }
     function annulerImport() {
       etat.importEnAttente = null;
