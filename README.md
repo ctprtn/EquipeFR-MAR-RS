@@ -16,6 +16,12 @@ L’interface intègre un tableau de saisie des statistiques administrateur, une
 
 Les comptes et les relevés administrateur sont inclus dans les copies HTML à jour et les sauvegardes JSON. Des exports CSV distincts sont également disponibles pour les comptes et pour les relevés.
 
+## Réseau des interactions entre comptes
+
+Le module « Réseau des interactions entre comptes du corpus » permet de saisir des relations orientées entre deux comptes : source, cible, plateforme, type, mois, volume et URL de preuve facultative. Le nuage SVG affiche les comptes sous forme de nœuds et les relations sous forme de flèches, avec une épaisseur proportionnelle au volume. Des filtres et une liste modifiable complètent le graphe.
+
+Les interactions initiales sont vides : aucune relation n’est déduite ou inventée. Elles sont conservées dans le `localStorage`, les copies HTML, les sauvegardes JSON, un export CSV dédié et la feuille « Interactions » du classeur Excel consolidé.
+
 ## Exports Excel et PowerPoint
 
 Le bouton « Exporter le classeur Excel consolidé (.xlsx) » produit un classeur avec trois feuilles : synthèse de l’audience, données consolidées et comptes. La synthèse présente la première et la dernière audience disponible, l’augmentation absolue et le pourcentage lorsque l’historique le permet.

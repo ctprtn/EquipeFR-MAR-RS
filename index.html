@@ -91,6 +91,19 @@
     .panneau { min-width: 0; }
     .tableur-defilant { max-width: 100%; max-height: 34rem; overflow: auto; border: 1px solid var(--bordure); }
     .aide-defilement { display: none; }
+    .reseau-filtres { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 0.8rem; align-items: end; }
+    .reseau-filtres label { display: block; margin-bottom: 0.3rem; font-weight: 700; }
+    .reseau-resume { display: flex; flex-wrap: wrap; gap: 1rem 2rem; margin: 1rem 0; padding: 0.8rem; background: #f9fafb; }
+    .reseau-resume strong { display: block; font-size: 1.35rem; }
+    .graphe-reseau { min-height: 420px; }
+    .graphe-reseau .lien-reseau:focus { outline: none; stroke: #1D4ED8; stroke-width: 4px; }
+    .graphe-reseau .noeud-reseau:focus { outline: none; }
+    .graphe-reseau .noeud-reseau:focus circle { stroke: #1D4ED8; stroke-width: 4px; }
+    .graphe-reseau .noeud-reseau { cursor: pointer; }
+    .graphe-reseau .noeud-reseau text { paint-order: stroke; stroke: #FFFFFF; stroke-width: 4px; stroke-linejoin: round; }
+    .table-reseau { min-width: 1120px; }
+    .legende-reseau { display: flex; flex-wrap: wrap; gap: 0.7rem 1.2rem; margin: 0.7rem 0 0; padding: 0; list-style: none; font-size: 0.85rem; }
+    .legende-reseau li { display: inline-flex; align-items: center; gap: 0.35rem; }
     .tableur-admin { min-width: 1420px; font-size: 0.8rem; }
     .tableur-admin th { position: sticky; top: 0; z-index: 2; }
     .tableur-admin td { min-width: 92px; padding: 0.45rem; }
@@ -135,7 +148,7 @@
       .conteneur { padding: 0.75rem; }
       button, .actions-ligne button, .filtres-operateurs button { min-height: 44px; }
       .panneau, .carte { padding: 0.85rem; }
-      .grille-2, .grille-cartes, .grille-formulaire, .filtres, .controles-analyse { grid-template-columns: 1fr; }
+      .grille-2, .grille-cartes, .grille-formulaire, .filtres, .controles-analyse, .reseau-filtres { grid-template-columns: 1fr; }
       .champ.large { grid-column: auto; }
       .tableau-defilant { display: none; }
       #cartes-mobiles { display: grid; gap: 0.75rem; }
@@ -293,9 +306,44 @@
       <div class="actions"><button id="exporter-powerpoint" type="button">Exporter la slide PowerPoint du compte analysé</button></div>
       <p class="petit discret">La slide contient les courbes de taux d’engagement et d’audience administrateur, ainsi que la progression entre le premier et le dernier relevé disponible.</p>
     </section>
+    <section class="panneau" aria-labelledby="titre-reseau">
+      <h2 id="titre-reseau">Réseau des interactions entre comptes du corpus</h2>
+      <p class="discret">Recensez uniquement les relations constatées entre deux comptes du corpus : mention, identification, réponse, repartage, lien ou autre. Ces liens ne sont jamais déduits des audiences. La liste initiale est vide.</p>
+      <form id="formulaire-interaction" novalidate="">
+        <h3 id="titre-formulaire-interaction">Ajouter une interaction</h3>
+        <div class="grille-formulaire">
+          <div class="champ"><label for="interaction-source">Compte source *</label><select id="interaction-source" aria-describedby="erreur-interaction-source"></select><p id="erreur-interaction-source" class="erreur-champ"></p></div>
+          <div class="champ"><label for="interaction-cible">Compte cible *</label><select id="interaction-cible" aria-describedby="erreur-interaction-cible"></select><p id="erreur-interaction-cible" class="erreur-champ"></p></div>
+          <div class="champ"><label for="interaction-plateforme">Plateforme de l’interaction *</label><select id="interaction-plateforme" aria-describedby="erreur-interaction-plateforme"></select><p id="erreur-interaction-plateforme" class="erreur-champ"></p></div>
+          <div class="champ"><label for="interaction-type">Type d’interaction *</label><select id="interaction-type" aria-describedby="erreur-interaction-type"></select><p id="erreur-interaction-type" class="erreur-champ"></p></div>
+          <div class="champ"><label for="interaction-periode">Mois *</label><input id="interaction-periode" type="month" aria-describedby="erreur-interaction-periode"><p id="erreur-interaction-periode" class="erreur-champ"></p></div>
+          <div class="champ"><label for="interaction-quantite">Volume *</label><input id="interaction-quantite" type="number" min="1" step="1" value="1" inputmode="numeric" aria-describedby="erreur-interaction-quantite"><p id="erreur-interaction-quantite" class="erreur-champ"></p></div>
+          <div class="champ"><label for="interaction-url">URL de la publication ou de la preuve</label><input id="interaction-url" type="url" placeholder="https://…" aria-describedby="erreur-interaction-url"><p id="erreur-interaction-url" class="erreur-champ"></p></div>
+          <div class="champ"><label for="interaction-note">Note méthodologique</label><input id="interaction-note" aria-describedby="erreur-interaction-note"><p id="erreur-interaction-note" class="erreur-champ"></p></div>
+        </div>
+        <div class="actions"><button type="submit" id="enregistrer-interaction" class="primaire">Ajouter l’interaction</button><button type="button" id="annuler-interaction">Réinitialiser le formulaire</button><button type="button" id="exporter-interactions-csv">Exporter les interactions CSV</button></div>
+      </form>
+      <p id="confirmation-interactions" class="sauvegarde" role="status" aria-live="polite"></p>
+      <h3>Filtres du nuage et de la liste</h3>
+      <div class="reseau-filtres">
+        <div><label for="reseau-recherche">Compte source ou cible</label><input id="reseau-recherche" type="search" placeholder="Identifiant du compte…"></div>
+        <div><label for="reseau-plateforme">Plateforme</label><select id="reseau-plateforme"></select></div>
+        <div><label for="reseau-type">Type</label><select id="reseau-type"></select></div>
+        <div><label for="reseau-periode">Mois</label><input id="reseau-periode" type="month"></div>
+      </div>
+      <div class="actions"><button id="reseau-reinitialiser-filtres" type="button">Réinitialiser les filtres</button></div>
+      <div class="reseau-resume" aria-label="Synthèse du réseau filtré"><div><span class="petit discret">Volume d’interactions</span><strong id="reseau-stat-volume">0</strong></div><div><span class="petit discret">Relations orientées</span><strong id="reseau-stat-relations">0</strong></div><div><span class="petit discret">Comptes connectés</span><strong id="reseau-stat-comptes">0</strong></div></div>
+      <p id="description-reseau" class="petit discret">Les flèches vont du compte source vers le compte cible. Leur épaisseur représente le volume.</p>
+      <div id="graphe-reseau" class="graphique graphe-reseau"></div>
+      <ul id="legende-reseau" class="legende-reseau"></ul>
+      <div class="tableur-defilant">
+        <table class="table-reseau"><thead><tr><th scope="col">Source</th><th scope="col">Cible</th><th scope="col">Plateforme</th><th scope="col">Type</th><th scope="col">Mois</th><th scope="col">Volume</th><th scope="col">Preuve</th><th scope="col">Note</th><th scope="col">Actions</th></tr></thead><tbody id="corps-interactions"></tbody></table>
+      </div>
+      <p id="aucune-interaction" class="vide">Aucune interaction ne correspond aux filtres. Ajoutez une relation pour faire apparaître le nuage.</p>
+    </section>
     <section class="panneau" aria-labelledby="titre-transfert">
       <h2 id="titre-transfert">Sauvegarde et transfert</h2>
-      <p class="discret">Les exports JSON et HTML contiennent tous les comptes et les relevés administrateur enregistrés, y compris ceux masqués par les filtres.</p>
+      <p class="discret">Les exports JSON et HTML contiennent tous les comptes, les relevés administrateur et les interactions enregistrés, y compris ceux masqués par les filtres.</p>
       <div class="actions">
         <button id="exporter-json" type="button">Exporter une sauvegarde JSON</button>
         <button id="exporter-csv" type="button">Exporter CSV UTF-8 pour Excel français</button>
@@ -322,10 +370,11 @@
         <li>Cliquer sur « Modifier les données » pour activer le mode édition, puis ajouter, modifier ou supprimer un compte.</li>
         <li>Dans « Saisie administrateur », ajouter une ligne par compte et par mois, remplir les statistiques obtenues dans les outils administrateurs, puis enregistrer. Les changements valides sont aussi sauvegardés automatiquement.</li>
         <li>Consulter les calculs et choisir un compte et un indicateur dans « Analyses et tendances ».</li>
+        <li>Dans « Réseau des interactions », ajouter les relations constatées entre deux comptes du corpus, puis explorer le nuage orienté et ses filtres.</li>
         <li>Télécharger une copie HTML à jour ou une sauvegarde JSON. Les boutons d’export permettent aussi d’obtenir les CSV, le classeur Excel consolidé (.xlsx) et la slide PowerPoint (.pptx) du compte analysé.</li>
         <li>Transférer ce fichier par courriel, clé USB ou service de partage, puis l’ouvrir sur l’autre appareil.</li>
       </ol>
-      <p class="note-locale">Le <strong>localStorage</strong> conserve les comptes et les relevés administrateur dans ce navigateur et sur cet appareil. Les modifications ne se synchronisent pas automatiquement. Pour les transférer, il faut utiliser la copie HTML à jour ou le fichier JSON. Aucun classeur Excel n’est nécessaire pour saisir les statistiques dans l’interface ou pour consulter les analyses.</p>
+      <p class="note-locale">Le <strong>localStorage</strong> conserve les comptes, les relevés administrateur et les interactions dans ce navigateur et sur cet appareil. Les modifications ne se synchronisent pas automatiquement. Pour les transférer, il faut utiliser la copie HTML à jour ou le fichier JSON. Aucun classeur Excel n’est nécessaire pour saisir les statistiques dans l’interface ou pour consulter les analyses.</p>
     </section>
     <section class="panneau" aria-labelledby="titre-tendances">
       <h2 id="titre-tendances">Méthode pour alimenter les tendances</h2>
@@ -963,7 +1012,8 @@
       "statut": "Compte identifié"
     }
   ],
-  "relevesAdmin": []
+  "relevesAdmin": [],
+  "interactions": []
 }
   </script>
   <!-- DEBUT_DONNEES -->
@@ -1591,7 +1641,8 @@
       "statut": "Compte identifié"
     }
   ],
-  "relevesAdmin": []
+  "relevesAdmin": [],
+  "interactions": []
 }
   </script>
   <!-- FIN_DONNEES -->
@@ -1634,6 +1685,12 @@
       adminEvenementsAssocies: false,
       analyseCompte: "",
       analyseMetrique: "publications",
+      interactionIndexEdition: null,
+      reseauRecherche: "",
+      reseauPlateforme: "Toutes",
+      reseauType: "Tous",
+      reseauPeriode: "",
+      reseauEvenementsAssocies: false,
       avertissementChargement: ""
     };
 
@@ -1902,6 +1959,7 @@
       dessinerGraphiques(filtres);
       afficherTableau(filtres);
       if (reconstruireFiltres && typeof actualiserInterfaceAdmin === "function") actualiserInterfaceAdmin(false);
+      if (reconstruireFiltres && typeof actualiserInterfaceReseau === "function") actualiserInterfaceReseau();
     }
 
     // GRAPHIQUES : uniquement du SVG natif, sans bibliothèque ni ressource distante.
@@ -2115,7 +2173,7 @@
       actualiserAffichage(false);
     }
     function reinitialiserDonnees() {
-      const premiere = window.confirm("Réinitialiser toutes les données ? Les 54 comptes initiaux seront restaurés et les relevés administrateur effacés.");
+      const premiere = window.confirm("Réinitialiser toutes les données ? Les 54 comptes initiaux seront restaurés, et les relevés administrateur comme les interactions seront effacés.");
       if (!premiere) return;
       const seconde = window.confirm("Confirmez-vous une seconde fois la réinitialisation complète ?");
       if (!seconde) return;
@@ -2135,7 +2193,7 @@
       annulerImport();
       marquerModification();
       actualiserAffichage(true);
-      annonce("Réinitialisation effectuée : les " + etat.donnees.comptes.length + " comptes initiaux ont été restaurés et les relevés administrateur ont été effacés.");
+      annonce("Réinitialisation effectuée : les " + etat.donnees.comptes.length + " comptes initiaux ont été restaurés et les relevés administrateur et les interactions ont été effacés.");
     }
 
     // RELEVÉS ADMINISTRATEUR : tableau de saisie intégré, calculs et sauvegarde locale.
@@ -2910,11 +2968,22 @@
       return lignes;
     }
 
+    function lignesInteractionsExcel() {
+      const lignes = [["Compte source", "URL source", "Compte cible", "URL cible", "Plateforme", "Type", "Mois", "Volume", "URL de la preuve", "Note"]];
+      (etat.donnees.interactions || []).forEach(interaction => lignes.push([
+        interaction.sourceCompte, interaction.sourceUrl, interaction.cibleCompte, interaction.cibleUrl,
+        interaction.plateforme, interaction.type, interaction.periode, entierExcel(interaction.quantite),
+        interaction.urlPreuve, interaction.note
+      ]));
+      return lignes;
+    }
+
     function creerClasseurXLSX() {
       const feuilles = [
         { nom: "Synthèse audience", lignes: lignesSyntheseExcel(), largeurs: [32, 26, 16, 16, 18, 16, 18, 20, 18, 22] },
         { nom: "Données consolidées", lignes: lignesConsolideesExcel(), largeurs: [24, 38, 18, 16, 32, 45, 12, 14, 14, 14, 14, 16, 14, 20, 14, 18, 24] },
-        { nom: "Comptes", lignes: lignesComptesExcel(), largeurs: [26, 42, 20, 16, 34, 48, 18, 20, 16, 55] }
+        { nom: "Comptes", lignes: lignesComptesExcel(), largeurs: [26, 42, 20, 16, 34, 48, 18, 20, 16, 55] },
+        { nom: "Interactions", lignes: lignesInteractionsExcel(), largeurs: [30, 44, 30, 44, 18, 18, 12, 12, 44, 45] }
       ];
       const types = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
         + "<Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/><Default Extension=\"xml\" ContentType=\"application/xml\"/>"
@@ -2930,7 +2999,7 @@
         + feuilles.map((feuille, index) => "<sheet name=\"" + xmlEchapper(feuille.nom) + "\" sheetId=\"" + (index + 1) + "\" r:id=\"rId" + (index + 1) + "\"/>").join("") + "</sheets></workbook>";
       const workbookRels = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
         + feuilles.map((feuille, index) => "<Relationship Id=\"rId" + (index + 1) + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet\" Target=\"worksheets/sheet" + (index + 1) + ".xml\"/>").join("")
-        + "<Relationship Id=\"rId4\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>";
+        + "<Relationship Id=\"rId" + (feuilles.length + 1) + "\" Type=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles\" Target=\"styles.xml\"/></Relationships>";
       const horodatage = new Date().toISOString();
       const core = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\" xmlns:dc=\"http://purl.org/dc/elements/1.1/\" xmlns:dcterms=\"http://purl.org/dc/terms/\" xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\"><dc:title>Données consolidées — comptes publics français au Maroc</dc:title><dc:creator>Application autonome</dc:creator><dcterms:created xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:created><dcterms:modified xsi:type=\"dcterms:W3CDTF\">" + horodatage + "</dcterms:modified></cp:coreProperties>";
       const app = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\"><Application>Application autonome hors ligne</Application></Properties>";
@@ -2947,7 +3016,7 @@
       try {
         const classeur = creerClasseurXLSX();
         telechargerFichier(classeur, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "corpus-consolide-" + dateFichier() + ".xlsx");
-        annonce("Classeur Excel consolidé téléchargé : synthèse d’audience, données consolidées et " + etat.donnees.comptes.length + " comptes.");
+        annonce("Classeur Excel consolidé téléchargé : synthèse d’audience, données consolidées, " + etat.donnees.comptes.length + " comptes et " + (etat.donnees.interactions || []).length + " interactions.");
       } catch (erreur) {
         annonce("Le classeur Excel n’a pas pu être créé : " + erreur.message, "erreur");
       }
@@ -3135,6 +3204,463 @@
       }
     }
 
+    // RÉSEAU DES INTERACTIONS : relations orientées entre comptes du corpus.
+    const TYPES_INTERACTION = ["Mention", "Identification", "Réponse", "Repartage", "Lien", "Autre"];
+    const CHAMPS_FORMULAIRE_INTERACTION = ["source", "cible", "plateforme", "type", "periode", "quantite", "url", "note"];
+
+    function genererIdInteraction() {
+      return "interaction-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+    }
+
+    function comptesCorpusParUrl() {
+      return new Map(etat.donnees.comptes.map(compte => [compte.url, compte]));
+    }
+
+    function ajouterOptionCompte(select, compte) {
+      const option = document.createElement("option");
+      option.value = compte.url;
+      option.dataset.compte = compte.compte;
+      option.textContent = compte.compte + " — " + (compte.plateforme || "archive") + (compte.ville ? " — " + compte.ville : "");
+      select.appendChild(option);
+    }
+
+    function remplirSelectCompteInteraction(select, urlSelectionnee, nomSelectionne) {
+      const precedent = urlSelectionnee !== undefined ? urlSelectionnee : select.value;
+      select.textContent = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choisir un compte…";
+      select.appendChild(placeholder);
+      const comptes = comptesCorpusParUrl();
+      comptes.forEach(compte => ajouterOptionCompte(select, compte));
+      if (precedent && !comptes.has(precedent)) {
+        ajouterOptionCompte(select, { url: precedent, compte: nomSelectionne || precedent, plateforme: "archive", ville: "" });
+      }
+      select.value = precedent || "";
+    }
+
+    function remplirSelectValeurs(select, valeurs, premiereEtiquette, valeurSelectionnee) {
+      select.textContent = "";
+      const placeholder = document.createElement("option");
+      placeholder.value = premiereEtiquette.value;
+      placeholder.textContent = premiereEtiquette.label;
+      select.appendChild(placeholder);
+      valeurs.forEach(valeur => {
+        const option = document.createElement("option");
+        option.value = valeur;
+        option.textContent = valeur;
+        select.appendChild(option);
+      });
+      select.value = valeurSelectionnee;
+    }
+
+    function construireOptionsReseau() {
+      const source = $("interaction-source");
+      const cible = $("interaction-cible");
+      const index = etat.interactionIndexEdition;
+      const interaction = index === null ? null : etat.donnees.interactions[index];
+      remplirSelectCompteInteraction(source, interaction ? interaction.sourceUrl : source.value, interaction ? interaction.sourceCompte : "");
+      remplirSelectCompteInteraction(cible, interaction ? interaction.cibleUrl : cible.value, interaction ? interaction.cibleCompte : "");
+      const plateformes = Array.from(new Set([
+        ...etat.donnees.comptes.map(compte => compte.plateforme),
+        ...(etat.donnees.interactions || []).map(interaction => interaction.plateforme)
+      ])).sort((a, b) => a.localeCompare(b, "fr"));
+      remplirSelectValeurs($("interaction-plateforme"), plateformes, { value: "", label: "Choisir…" }, interaction ? interaction.plateforme : $("interaction-plateforme").value);
+      remplirSelectValeurs($("interaction-type"), TYPES_INTERACTION, { value: "", label: "Choisir…" }, interaction ? interaction.type : $("interaction-type").value);
+      if (etat.reseauPlateforme !== "Toutes" && !plateformes.includes(etat.reseauPlateforme)) etat.reseauPlateforme = "Toutes";
+      remplirSelectValeurs($("reseau-plateforme"), plateformes, { value: "Toutes", label: "Toutes les plateformes" }, etat.reseauPlateforme);
+      remplirSelectValeurs($("reseau-type"), TYPES_INTERACTION, { value: "Tous", label: "Tous les types" }, etat.reseauType);
+      $("reseau-recherche").value = etat.reseauRecherche;
+      $("reseau-periode").value = etat.reseauPeriode;
+    }
+
+    function afficherErreursInteraction(erreurs) {
+      CHAMPS_FORMULAIRE_INTERACTION.forEach(champ => {
+        const zone = $("erreur-interaction-" + champ);
+        const input = $("interaction-" + champ);
+        zone.textContent = erreurs[champ] || "";
+        if (erreurs[champ]) input.setAttribute("aria-invalid", "true");
+        else input.removeAttribute("aria-invalid");
+      });
+    }
+
+    function reinitialiserFormulaireInteraction() {
+      etat.interactionIndexEdition = null;
+      $("formulaire-interaction").reset();
+      $("interaction-quantite").value = "1";
+      $("titre-formulaire-interaction").textContent = "Ajouter une interaction";
+      $("enregistrer-interaction").textContent = "Ajouter l’interaction";
+      afficherErreursInteraction({});
+    }
+
+    function lireFormulaireInteraction() {
+      const valeurs = {
+        sourceUrl: $("interaction-source").value,
+        cibleUrl: $("interaction-cible").value,
+        plateforme: $("interaction-plateforme").value,
+        type: $("interaction-type").value,
+        periode: $("interaction-periode").value,
+        quantite: Number($("interaction-quantite").value),
+        urlPreuve: $("interaction-url").value.trim(),
+        note: $("interaction-note").value.trim()
+      };
+      const sourceOption = $("interaction-source").selectedOptions[0];
+      const cibleOption = $("interaction-cible").selectedOptions[0];
+      valeurs.sourceCompte = sourceOption ? sourceOption.dataset.compte || "" : "";
+      valeurs.cibleCompte = cibleOption ? cibleOption.dataset.compte || "" : "";
+      const erreurs = {};
+      if (!valeurs.sourceUrl) erreurs.source = "Choisissez le compte source.";
+      if (!valeurs.cibleUrl) erreurs.cible = "Choisissez le compte cible.";
+      if (valeurs.sourceUrl && valeurs.sourceUrl === valeurs.cibleUrl) erreurs.cible = "La source et la cible doivent être deux comptes différents.";
+      if (!valeurs.plateforme) erreurs.plateforme = "Choisissez la plateforme de l’interaction.";
+      if (!TYPES_INTERACTION.includes(valeurs.type)) erreurs.type = "Choisissez un type d’interaction.";
+      if (!periodeValide(valeurs.periode)) erreurs.periode = "Choisissez un mois valide.";
+      if (!Number.isInteger(valeurs.quantite) || valeurs.quantite < 1) erreurs.quantite = "Saisissez un volume entier supérieur ou égal à 1.";
+      if (valeurs.urlPreuve && !urlValide(valeurs.urlPreuve)) erreurs.url = "Saisissez une URL http:// ou https:// valide, ou laissez le champ vide.";
+      return { valeurs, erreurs };
+    }
+
+    function enregistrerInteraction(evenement) {
+      evenement.preventDefault();
+      const { valeurs, erreurs } = lireFormulaireInteraction();
+      afficherErreursInteraction(erreurs);
+      const premier = CHAMPS_FORMULAIRE_INTERACTION.find(champ => erreurs[champ]);
+      if (premier) {
+        $("interaction-" + premier).focus();
+        return;
+      }
+      const index = etat.interactionIndexEdition;
+      const interaction = {
+        id: index === null ? genererIdInteraction() : etat.donnees.interactions[index].id,
+        ...valeurs,
+        urlPreuve: valeurs.urlPreuve || null,
+        modifieLe: new Date().toISOString()
+      };
+      if (index === null) etat.donnees.interactions.push(interaction);
+      else etat.donnees.interactions[index] = interaction;
+      marquerModification();
+      reinitialiserFormulaireInteraction();
+      actualiserInterfaceReseau();
+      $("confirmation-interactions").textContent = "Interaction enregistrée localement à " + new Date().toLocaleTimeString("fr-FR") + ".";
+      annonce(index === null ? "Interaction ajoutée et nuage actualisé." : "Interaction modifiée et nuage actualisé.");
+    }
+
+    function modifierInteraction(index) {
+      const interaction = etat.donnees.interactions[index];
+      if (!interaction) return;
+      etat.interactionIndexEdition = index;
+      construireOptionsReseau();
+      $("interaction-source").value = interaction.sourceUrl;
+      $("interaction-cible").value = interaction.cibleUrl;
+      $("interaction-plateforme").value = interaction.plateforme;
+      $("interaction-type").value = interaction.type;
+      $("interaction-periode").value = interaction.periode;
+      $("interaction-quantite").value = String(interaction.quantite);
+      $("interaction-url").value = interaction.urlPreuve || "";
+      $("interaction-note").value = interaction.note || "";
+      $("titre-formulaire-interaction").textContent = "Modifier l’interaction";
+      $("enregistrer-interaction").textContent = "Enregistrer la modification";
+      afficherErreursInteraction({});
+      $("formulaire-interaction").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("interaction-source").focus({ preventScroll: true });
+    }
+
+    function supprimerInteraction(index) {
+      const interaction = etat.donnees.interactions[index];
+      if (!interaction) return;
+      if (!window.confirm("Supprimer la relation de « " + interaction.sourceCompte + " » vers « " + interaction.cibleCompte + " » ?")) return;
+      etat.donnees.interactions.splice(index, 1);
+      marquerModification();
+      actualiserInterfaceReseau();
+      annonce("Interaction supprimée. Le nuage et les indicateurs ont été actualisés.");
+    }
+
+    function interactionsFiltres() {
+      const recherche = normaliserRecherche(etat.reseauRecherche);
+      return (etat.donnees.interactions || []).map((interaction, index) => ({ interaction, index })).filter(({ interaction }) => {
+        const texte = normaliserRecherche([interaction.sourceCompte, interaction.cibleCompte, interaction.sourceUrl, interaction.cibleUrl, interaction.note].join(" "));
+        return (!recherche || texte.includes(recherche))
+          && (etat.reseauPlateforme === "Toutes" || interaction.plateforme === etat.reseauPlateforme)
+          && (etat.reseauType === "Tous" || interaction.type === etat.reseauType)
+          && (!etat.reseauPeriode || interaction.periode === etat.reseauPeriode);
+      });
+    }
+
+    function agregerRelations(interactions) {
+      const relations = new Map();
+      interactions.forEach(({ interaction }) => {
+        const cle = interaction.sourceUrl + "|" + interaction.cibleUrl;
+        if (!relations.has(cle)) {
+          relations.set(cle, {
+            sourceUrl: interaction.sourceUrl, cibleUrl: interaction.cibleUrl,
+            sourceCompte: interaction.sourceCompte, cibleCompte: interaction.cibleCompte,
+            volume: 0, types: new Set(), plateformes: new Set(), periodes: new Set()
+          });
+        }
+        const relation = relations.get(cle);
+        relation.volume += interaction.quantite;
+        relation.types.add(interaction.type);
+        relation.plateformes.add(interaction.plateforme);
+        relation.periodes.add(interaction.periode);
+      });
+      return Array.from(relations.values());
+    }
+
+    function afficherListeInteractions(filtrees) {
+      const corps = $("corps-interactions");
+      corps.textContent = "";
+      filtrees.slice().sort((a, b) => (a.interaction.periode + a.interaction.sourceCompte).localeCompare(b.interaction.periode + b.interaction.sourceCompte, "fr")).forEach(({ interaction, index }) => {
+        const ligne = document.createElement("tr");
+        ligne.dataset.index = String(index);
+        [interaction.sourceCompte, interaction.cibleCompte, interaction.plateforme, interaction.type, interaction.periode, formatNombre(interaction.quantite)].forEach(valeur => ajouterTexte(ligne, "td", valeur));
+        const preuve = ajouterTexte(ligne, "td", "");
+        if (interaction.urlPreuve) {
+          const lien = ajouterTexte(preuve, "a", "Ouvrir la preuve", "");
+          lien.href = interaction.urlPreuve;
+          lien.target = "_blank";
+          lien.rel = "noopener noreferrer nofollow";
+        } else {
+          preuve.textContent = "Non affichée";
+        }
+        ajouterTexte(ligne, "td", interaction.note || "Non affichée");
+        const actions = ajouterTexte(ligne, "td", "");
+        actions.className = "actions-ligne";
+        const modifier = ajouterTexte(actions, "button", "Modifier", "");
+        modifier.type = "button";
+        modifier.dataset.action = "modifier-interaction";
+        modifier.dataset.index = String(index);
+        modifier.setAttribute("aria-label", "Modifier la relation " + interaction.sourceCompte + " vers " + interaction.cibleCompte);
+        const supprimer = ajouterTexte(actions, "button", "Supprimer", "danger");
+        supprimer.type = "button";
+        supprimer.dataset.action = "supprimer-interaction";
+        supprimer.dataset.index = String(index);
+        supprimer.setAttribute("aria-label", "Supprimer la relation " + interaction.sourceCompte + " vers " + interaction.cibleCompte);
+        corps.appendChild(ligne);
+      });
+      $("aucune-interaction").hidden = filtrees.length !== 0;
+    }
+
+    function filtrerReseauSurCompte(url, nom) {
+      etat.reseauRecherche = nom;
+      $("reseau-recherche").value = nom;
+      actualiserReseau();
+    }
+
+    function dessinerReseau(filtrees) {
+      const conteneur = $("graphe-reseau");
+      const legende = $("legende-reseau");
+      conteneur.textContent = "";
+      legende.textContent = "";
+      const relations = agregerRelations(filtrees);
+      const comptes = comptesCorpusParUrl();
+      const noeuds = new Map();
+      relations.forEach(relation => {
+        [["source", relation.sourceUrl, relation.sourceCompte], ["cible", relation.cibleUrl, relation.cibleCompte]].forEach(([role, url, nom]) => {
+          if (!noeuds.has(url)) {
+            const compte = comptes.get(url);
+            noeuds.set(url, {
+              url, compte: nom, operateur: compte ? compte.operateur : "Archives",
+              plateforme: compte ? compte.plateforme : "Archive", archive: !compte,
+              volume: 0, degres: 0, x: 0, y: 0, rayon: 10
+            });
+          }
+          const noeud = noeuds.get(url);
+          noeud.volume += relation.volume;
+          noeud.degres += 1;
+        });
+      });
+      const listeNoeuds = Array.from(noeuds.values()).sort((a, b) => (a.operateur + a.compte).localeCompare(b.operateur + b.compte, "fr"));
+      const volume = filtrees.reduce((somme, { interaction }) => somme + interaction.quantite, 0);
+      $("reseau-stat-volume").textContent = formatNombre(volume);
+      $("reseau-stat-relations").textContent = formatNombre(relations.length);
+      $("reseau-stat-comptes").textContent = formatNombre(listeNoeuds.length);
+      if (!listeNoeuds.length) {
+        messageGraphiqueVide(conteneur, "Aucune interaction ne correspond aux filtres. Ajoutez une relation pour faire apparaître le nuage.");
+        $("description-reseau").textContent = "Les flèches vont du compte source vers le compte cible. Leur épaisseur représente le volume.";
+        return;
+      }
+      const largeur = Math.max(320, Math.floor(conteneur.clientWidth || 800));
+      const hauteur = Math.max(460, Math.min(720, 380 + listeNoeuds.length * 12));
+      const centreX = largeur / 2;
+      const centreY = hauteur / 2;
+      const rayonX = Math.max(120, largeur / 2 - 110);
+      const rayonY = Math.max(145, hauteur / 2 - 85);
+      listeNoeuds.forEach((noeud, index) => {
+        const angle = -Math.PI / 2 + index * Math.PI * 2 / listeNoeuds.length;
+        noeud.angle = angle;
+        noeud.x = centreX + rayonX * Math.cos(angle);
+        noeud.y = centreY + rayonY * Math.sin(angle);
+        noeud.rayon = 9 + Math.min(11, Math.sqrt(noeud.volume) * 1.5 + noeud.degres);
+      });
+      const svg = creerSVG("svg", { width: largeur, height: hauteur, viewBox: "0 0 " + largeur + " " + hauteur, role: "img", "aria-label": "Nuage des interactions orientées entre comptes du corpus" });
+      const defs = creerSVG("defs");
+      const marqueur = creerSVG("marker", { id: "fleche-reseau", markerWidth: 8, markerHeight: 8, refX: 7, refY: 3, orient: "auto", markerUnits: "strokeWidth" });
+      marqueur.appendChild(creerSVG("path", { d: "M0,0 L0,6 L7,3 z", fill: "#6B7280" }));
+      defs.appendChild(marqueur);
+      svg.appendChild(defs);
+      relations.forEach(relation => {
+        const source = noeuds.get(relation.sourceUrl);
+        const cible = noeuds.get(relation.cibleUrl);
+        const dx = cible.x - source.x;
+        const dy = cible.y - source.y;
+        const distance = Math.max(1, Math.hypot(dx, dy));
+        const ux = dx / distance;
+        const uy = dy / distance;
+        const x1 = source.x + ux * (source.rayon + 3);
+        const y1 = source.y + uy * (source.rayon + 3);
+        const x2 = cible.x - ux * (cible.rayon + 9);
+        const y2 = cible.y - uy * (cible.rayon + 9);
+        const courbure = 42;
+        const controleX = (x1 + x2) / 2 - uy * courbure;
+        const controleY = (y1 + y2) / 2 + ux * courbure;
+        const periodes = Array.from(relation.periodes).sort();
+        const detail = relation.sourceCompte + " → " + relation.cibleCompte + " — " + relation.volume + " interaction" + (relation.volume > 1 ? "s" : "") + " — " + Array.from(relation.types).join(", ") + " — " + periodes[0] + (periodes.length > 1 ? " à " + periodes[periodes.length - 1] : "");
+        const chemin = creerSVG("path", {
+          d: "M " + x1 + " " + y1 + " Q " + controleX + " " + controleY + " " + x2 + " " + y2,
+          fill: "none", stroke: "#6B7280", "stroke-width": 1.5 + Math.min(5, Math.sqrt(relation.volume)),
+          "stroke-opacity": 0.68, "marker-end": "url(#fleche-reseau)", class: "lien-reseau", tabindex: 0,
+          role: "img", "aria-label": detail
+        });
+        chemin.appendChild(creerSVG("title", {}, detail));
+        svg.appendChild(chemin);
+      });
+      listeNoeuds.forEach(noeud => {
+        const couleur = COULEURS_PLATEFORMES[noeud.plateforme] || "#6B7280";
+        const detail = noeud.compte + " — " + noeud.operateur + " — volume total " + noeud.volume;
+        const groupe = creerSVG("g", { class: "noeud-reseau", tabindex: 0, role: "button", "aria-label": "Filtrer les interactions de " + noeud.compte, "data-url": noeud.url });
+        groupe.appendChild(creerSVG("title", {}, detail));
+        groupe.appendChild(creerSVG("circle", { cx: noeud.x, cy: noeud.y, r: noeud.rayon, fill: couleur, stroke: noeud.archive ? "#374151" : "#FFFFFF", "stroke-width": 3, "stroke-dasharray": noeud.archive ? "4 3" : "none" }));
+        const cos = Math.cos(noeud.angle);
+        const sin = Math.sin(noeud.angle);
+        const etiquette = creerSVG("text", {
+          x: noeud.x + cos * (noeud.rayon + 10), y: noeud.y + sin * (noeud.rayon + 10) + 4,
+          "text-anchor": cos > 0.35 ? "start" : cos < -0.35 ? "end" : "middle",
+          "font-size": largeur < 520 ? 10 : 12, "font-weight": 700, fill: "#1F2937", stroke: "#FFFFFF"
+        }, tronquer(noeud.compte, largeur < 520 ? 16 : 24));
+        groupe.appendChild(etiquette);
+        groupe.addEventListener("click", () => filtrerReseauSurCompte(noeud.url, noeud.compte));
+        groupe.addEventListener("keydown", evenement => {
+          if (evenement.key === "Enter" || evenement.key === " ") {
+            evenement.preventDefault();
+            filtrerReseauSurCompte(noeud.url, noeud.compte);
+          }
+        });
+        svg.appendChild(groupe);
+      });
+      conteneur.appendChild(svg);
+      $("description-reseau").textContent = listeNoeuds.length + " comptes connectés et " + relations.length + " relations orientées. Cliquez sur un nœud pour filtrer son entourage ; l’épaisseur des flèches représente le volume.";
+      const plateformes = Array.from(new Set(listeNoeuds.map(noeud => noeud.plateforme)));
+      plateformes.forEach(plateforme => {
+        const item = document.createElement("li");
+        const pastille = document.createElement("span");
+        pastille.className = "pastille";
+        pastille.style.backgroundColor = COULEURS_PLATEFORMES[plateforme] || "#6B7280";
+        item.appendChild(pastille);
+        ajouterTexte(item, "span", plateforme);
+        legende.appendChild(item);
+      });
+      ajouterTexte(legende, "li", "Flèche : source → cible ; épaisseur : volume");
+    }
+
+    function actualiserReseau() {
+      const filtrees = interactionsFiltres();
+      afficherListeInteractions(filtrees);
+      dessinerReseau(filtrees);
+    }
+
+    function exporterInteractionsCSV() {
+      const entetes = ["Compte source", "URL source", "Compte cible", "URL cible", "Plateforme", "Type", "Mois", "Volume", "URL de la preuve", "Note"];
+      const lignes = (etat.donnees.interactions || []).map(interaction => [interaction.sourceCompte, interaction.sourceUrl, interaction.cibleCompte, interaction.cibleUrl, interaction.plateforme, interaction.type, interaction.periode, interaction.quantite, interaction.urlPreuve, interaction.note]);
+      const csv = "\uFEFF" + [entetes, ...lignes].map(ligne => ligne.map(celluleCSV).join(";")).join("\r\n") + "\r\n";
+      telechargerFichier(csv, "text/csv;charset=utf-8", "interactions-corpus-" + dateFichier() + ".csv");
+      annonce(lignes.length + " interaction" + (lignes.length > 1 ? "s" : "") + " exportée" + (lignes.length > 1 ? "s" : "") + " en CSV UTF-8.");
+    }
+
+    function validerInteractionsImport(valeur) {
+      if (!Array.isArray(valeur)) return { erreurs: ["La liste des interactions est invalide."], interactions: [] };
+      const erreurs = [];
+      const interactions = [];
+      const ids = new Set();
+      valeur.forEach((brut, index) => {
+        const prefixe = "Interaction " + (index + 1) + " : ";
+        if (!brut || typeof brut !== "object" || Array.isArray(brut)) {
+          erreurs.push(prefixe + "structure invalide.");
+          return;
+        }
+        const interaction = {
+          id: typeof brut.id === "string" && brut.id ? brut.id : "interaction-import-" + (index + 1),
+          sourceUrl: typeof brut.sourceUrl === "string" ? brut.sourceUrl.trim() : "",
+          sourceCompte: typeof brut.sourceCompte === "string" ? brut.sourceCompte.trim() : "",
+          cibleUrl: typeof brut.cibleUrl === "string" ? brut.cibleUrl.trim() : "",
+          cibleCompte: typeof brut.cibleCompte === "string" ? brut.cibleCompte.trim() : "",
+          plateforme: typeof brut.plateforme === "string" ? brut.plateforme.trim() : "",
+          type: typeof brut.type === "string" ? brut.type : "",
+          periode: typeof brut.periode === "string" ? brut.periode : "",
+          quantite: brut.quantite,
+          urlPreuve: brut.urlPreuve === null || brut.urlPreuve === undefined || brut.urlPreuve === "" ? null : String(brut.urlPreuve),
+          note: typeof brut.note === "string" ? brut.note : "",
+          modifieLe: typeof brut.modifieLe === "string" ? brut.modifieLe : null
+        };
+        if (!urlValide(interaction.sourceUrl) || !interaction.sourceCompte) erreurs.push(prefixe + "source invalide.");
+        if (!urlValide(interaction.cibleUrl) || !interaction.cibleCompte) erreurs.push(prefixe + "cible invalide.");
+        if (interaction.sourceUrl && interaction.sourceUrl === interaction.cibleUrl) erreurs.push(prefixe + "la source et la cible doivent être différentes.");
+        if (!interaction.plateforme) erreurs.push(prefixe + "plateforme obligatoire.");
+        if (!TYPES_INTERACTION.includes(interaction.type)) erreurs.push(prefixe + "type invalide.");
+        if (!periodeValide(interaction.periode)) erreurs.push(prefixe + "mois invalide.");
+        if (!Number.isInteger(interaction.quantite) || interaction.quantite < 1) erreurs.push(prefixe + "volume entier supérieur ou égal à 1 obligatoire.");
+        if (interaction.urlPreuve && !urlValide(interaction.urlPreuve)) erreurs.push(prefixe + "URL de preuve invalide.");
+        if (ids.has(interaction.id)) erreurs.push(prefixe + "identifiant dupliqué.");
+        ids.add(interaction.id);
+        interactions.push(interaction);
+      });
+      return { erreurs, interactions };
+    }
+
+    function associerEvenementsReseau() {
+      if (etat.reseauEvenementsAssocies) return;
+      etat.reseauEvenementsAssocies = true;
+      $("formulaire-interaction").addEventListener("submit", enregistrerInteraction);
+      $("annuler-interaction").addEventListener("click", () => { reinitialiserFormulaireInteraction(); construireOptionsReseau(); });
+      $("exporter-interactions-csv").addEventListener("click", exporterInteractionsCSV);
+      $("reseau-recherche").addEventListener("input", evenement => { etat.reseauRecherche = evenement.target.value; actualiserReseau(); });
+      $("reseau-plateforme").addEventListener("change", evenement => { etat.reseauPlateforme = evenement.target.value; actualiserReseau(); });
+      $("reseau-type").addEventListener("change", evenement => { etat.reseauType = evenement.target.value; actualiserReseau(); });
+      $("reseau-periode").addEventListener("change", evenement => { etat.reseauPeriode = evenement.target.value; actualiserReseau(); });
+      $("reseau-reinitialiser-filtres").addEventListener("click", () => {
+        etat.reseauRecherche = "";
+        etat.reseauPlateforme = "Toutes";
+        etat.reseauType = "Tous";
+        etat.reseauPeriode = "";
+        construireOptionsReseau();
+        actualiserReseau();
+      });
+      $("corps-interactions").addEventListener("click", evenement => {
+        const bouton = evenement.target.closest("button[data-action]");
+        if (!bouton) return;
+        const index = Number(bouton.dataset.index);
+        if (bouton.dataset.action === "modifier-interaction") modifierInteraction(index);
+        if (bouton.dataset.action === "supprimer-interaction") supprimerInteraction(index);
+      });
+      CHAMPS_FORMULAIRE_INTERACTION.forEach(champ => {
+        $("interaction-" + champ).addEventListener("input", () => {
+          $("erreur-interaction-" + champ).textContent = "";
+          $("interaction-" + champ).removeAttribute("aria-invalid");
+        });
+      });
+      let minuteur;
+      window.addEventListener("resize", () => {
+        clearTimeout(minuteur);
+        minuteur = setTimeout(() => dessinerReseau(interactionsFiltres()), 150);
+      });
+    }
+
+    function actualiserInterfaceReseau() {
+      reinitialiserFormulaireInteraction();
+      associerEvenementsReseau();
+      construireOptionsReseau();
+      actualiserReseau();
+    }
+
     // IMPORT ET EXPORT : aucun remplacement ne survient sans validation et aperçu préalable.
     function telechargerFichier(contenu, type, nom) {
       const blob = new Blob([contenu], { type });
@@ -3156,7 +3682,7 @@
         donnees: etat.donnees
       };
       telechargerFichier(JSON.stringify(contenu, null, 2), "application/json;charset=utf-8", "comptes-publics-maroc-" + dateFichier() + ".json");
-      annonce("Sauvegarde JSON exportée avec " + etat.donnees.comptes.length + " comptes et " + (etat.donnees.relevesAdmin || []).length + " relevés administrateur.");
+      annonce("Sauvegarde JSON exportée avec " + etat.donnees.comptes.length + " comptes, " + (etat.donnees.relevesAdmin || []).length + " relevés administrateur et " + (etat.donnees.interactions || []).length + " interactions.");
     }
     function celluleCSV(valeur) {
       let texte = valeur === null || valeur === undefined ? "" : String(valeur);
@@ -3199,7 +3725,7 @@
       const bloc = marqueurDebut + "\n  <script id=\"donnees-initiales\" type=\"application/json\">\n" + jsonPourHTML(copie) + "\n  <\/script>\n  " + marqueurFin;
       const source = SOURCE_HTML_INITIALE.slice(0, debut) + bloc + SOURCE_HTML_INITIALE.slice(fin + marqueurFin.length);
       telechargerFichier(source, "text/html;charset=utf-8", "index.html");
-      annonce("Copie HTML à jour téléchargée avec " + copie.comptes.length + " comptes et " + (copie.relevesAdmin || []).length + " relevés administrateur. Transférez ce seul fichier sur l’autre appareil.");
+      annonce("Copie HTML à jour téléchargée avec " + copie.comptes.length + " comptes, " + (copie.relevesAdmin || []).length + " relevés administrateur et " + (copie.interactions || []).length + " interactions. Transférez ce seul fichier sur l’autre appareil.");
     }
 
     function validerDonneesImport(entree, base) {
@@ -3247,6 +3773,9 @@
       const sourceReleves = brut.relevesAdmin === undefined ? (base.relevesAdmin || []) : brut.relevesAdmin;
       const verificationReleves = validerRelevesAdminImport(sourceReleves);
       erreurs.push(...verificationReleves.erreurs);
+      const sourceInteractions = brut.interactions === undefined ? (base.interactions || []) : brut.interactions;
+      const verificationInteractions = validerInteractionsImport(sourceInteractions);
+      erreurs.push(...verificationInteractions.erreurs);
       return {
         erreurs,
         donnees: erreurs.length === 0 ? {
@@ -3257,7 +3786,8 @@
           antennes: copieProfonde(antennes),
           consulats: copieProfonde(consulats),
           comptes,
-          relevesAdmin: copieProfonde(verificationReleves.releves)
+          relevesAdmin: copieProfonde(verificationReleves.releves),
+          interactions: copieProfonde(verificationInteractions.interactions)
         } : null
       };
     }
@@ -3346,6 +3876,7 @@
       $("confirmer-import").hidden = false;
       ajouterTexte(contenu, "p", "Validation réussie : " + donnees.comptes.length + " comptes, " + avecAudience.length + " audiences publiques, audience cumulée " + formatNombre(total) + ".");
       ajouterTexte(contenu, "p", (donnees.relevesAdmin || []).length + " relevé(s) administrateur inclus dans cet import.");
+      ajouterTexte(contenu, "p", (donnees.interactions || []).length + " interaction(s) entre comptes incluses dans cet import.");
       ajouterTexte(contenu, "p", "Les données actuelles seront remplacées uniquement si vous confirmez.", "discret");
       const tableau = document.createElement("table");
       const entete = document.createElement("thead");
@@ -3410,7 +3941,7 @@
       annulerImport();
       marquerModification();
       actualiserAffichage(true);
-      annonce("Import confirmé : " + nombre + " comptes et " + (etat.donnees.relevesAdmin || []).length + " relevés administrateur ont remplacé les données précédentes.");
+      annonce("Import confirmé : " + nombre + " comptes, " + (etat.donnees.relevesAdmin || []).length + " relevés administrateur et " + (etat.donnees.interactions || []).length + " interactions ont remplacé les données précédentes.");
     }
     function annulerImport() {
       etat.importEnAttente = null;
