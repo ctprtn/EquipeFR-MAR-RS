@@ -1,8 +1,14 @@
 # Corpus des comptes publics français au Maroc
 
+![Aperçu de l’interface autonome](docs/apercu-interface.png)
+
 Ce dépôt accueille une application Web autonome, utilisable hors ligne, pour consulter et maintenir le corpus des comptes publics français au Maroc.
 
 Après fusion de la pull request, ouvrir `index.html` dans un navigateur récent. Aucun serveur, aucune installation et aucune connexion Internet ne sont nécessaires.
+
+## Premier transfert aux équipes
+
+Le fichier à diffuser est `index.html`. Il peut être copié sur un poste de travail puis ouvert par double-clic, sans installation ni serveur. Chaque équipe peut saisir ses relevés administrateur dans l’interface, puis partager son travail avec une copie HTML à jour ou une sauvegarde JSON. Les exports `.xlsx` et `.pptx` sont prévus pour les restitutions et présentations.
 
 ## Saisie administrateur et tendances
 
